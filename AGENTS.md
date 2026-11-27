@@ -1,5 +1,11 @@
 # Repository guidance
 
+## Project status tracking
+
+- Maintain `docs/codex-status.md` as the concise, current record of completed major features, current implementation state, and remaining work.
+- After completing a major feature or milestone, update that file with the date, what changed, and any important limitations or follow-up work. Keep entries factual and distinguish demo UI from implemented workflows.
+- Preserve prior milestone history when updating the status file; do not rewrite or remove the product source documents in `docs/`.
+
 ## Product and architecture
 
 - Read `README.md` and the relevant PDFs in `docs/` before changing product behavior. Keep those source documents intact.
