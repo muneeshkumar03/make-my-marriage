@@ -114,8 +114,8 @@ export default function DashboardPage() {
         <StatCard
           icon="✓"
           label="RSVPs received"
-          value="142"
-          note="76% have responded"
+          value="124"
+          note="67% have responded"
           tone="sage"
         />
         <StatCard
@@ -173,10 +173,10 @@ export default function DashboardPage() {
                 <div className="eyebrow">A little check-in</div>
                 <h2>Guest responses</h2>
               </div>
-              <span className="response-rate">76%</span>
+              <span className="response-rate">67%</span>
             </div>
             <div className="response-summary">
-              <strong>142</strong>
+              <strong>124</strong>
               <span>of 186 households have replied</span>
             </div>
             <div
