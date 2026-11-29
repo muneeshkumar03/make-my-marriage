@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { CoupleName } from "@/components/couple-name";
+import { isDemoMode } from "@/infrastructure/config";
+import { listPublishedEventsBySlug } from "@/modules/events/repository";
+import { formatEventDate, formatEventTime } from "@/modules/events/time";
 
-const events = [
+const demoEvents = [
   {
     day: "11",
     month: "DEC",
@@ -36,6 +39,19 @@ const events = [
       "Dinner, music, and one more evening together to celebrate our new beginning.",
   },
 ];
+
+type Celebration = {
+  id: string;
+  day: string;
+  month: string;
+  date: string;
+  time: string;
+  name: string;
+  venue: string;
+  mapUrl: string | null;
+  attire: string;
+  description: string;
+};
 
 const travelNotes = [
   {
@@ -79,6 +95,43 @@ export default async function WeddingSite({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const demoMode = isDemoMode();
+  let liveWedding: { name: string; slug: string } | null = null;
+  let liveEvents: Awaited<ReturnType<typeof listPublishedEventsBySlug>> = null;
+  if (!demoMode) {
+    try {
+      liveEvents = await listPublishedEventsBySlug(slug);
+      liveWedding = liveEvents?.wedding ?? null;
+    } catch {
+      liveEvents = null;
+    }
+  }
+  const events: Celebration[] = demoMode
+    ? demoEvents.map((event, index) => ({ ...event, id: `demo-${index}`, mapUrl: null }))
+    : (liveEvents?.events.map((event) => ({
+        id: event._id.toHexString(),
+        day: new Intl.DateTimeFormat("en-IN", { timeZone: event.timeZone, day: "2-digit" }).format(event.startAt),
+        month: new Intl.DateTimeFormat("en-IN", { timeZone: event.timeZone, month: "short" }).format(event.startAt).toUpperCase(),
+        date: formatEventDate(event.startAt, event.timeZone),
+        time: `${formatEventTime(event.startAt, event.timeZone)}${event.endAt ? ` – ${formatEventTime(event.endAt, event.timeZone)}` : ""}`,
+        name: event.name,
+        venue: [event.venue?.name, event.venue?.address].filter(Boolean).join(", ") || "Venue to be announced",
+        mapUrl: event.venue?.mapUrl ?? null,
+        attire: event.guestInstructions ?? "",
+        description: event.description ?? "",
+      })) ?? []);
+  const publicCoupleName = liveWedding?.name ?? "Uma & Muneesh";
+  const liveStart = liveEvents?.events[0];
+  const liveEnd = liveEvents?.events.at(-1);
+  const liveDateRange = liveStart
+    ? `${formatEventDate(liveStart.startAt, liveStart.timeZone)}${liveEnd && liveEnd._id.toHexString() !== liveStart._id.toHexString() ? ` — ${formatEventDate(liveEnd.startAt, liveEnd.timeZone)}` : ""}`
+    : "Celebration details coming soon";
+  const livePlaces = liveEvents?.events
+    .map((event) => event.venue?.address || event.venue?.name)
+    .filter((place): place is string => Boolean(place));
+  const livePlaceSummary = livePlaces?.length
+    ? [...new Set(livePlaces)].join(" · ")
+    : "Venue details coming soon";
 
   return (
     <div className="wedding-site">
@@ -96,7 +149,7 @@ export default async function WeddingSite({
           </span>
           <span>
             <strong>gather</strong>
-            <small>THE WEDDING OF UMA &amp; MUNEESH</small>
+            <small>THE WEDDING OF {publicCoupleName.toUpperCase()}</small>
           </span>
         </Link>
         <nav className="wedding-navigation" aria-label="Wedding website">
@@ -115,17 +168,21 @@ export default async function WeddingSite({
           <div className="wedding-hero-shade" />
           <div className="wedding-hero-content">
             <p className="wedding-overline">
-              <span /> JAIPUR · SAVE THE DATE <span />
+              <span /> {liveWedding ? "A CELEBRATION IN THE MAKING" : "JAIPUR · SAVE THE DATE"} <span />
             </p>
             <h1 id="wedding-title">
               The Wedding of
               <span>
-                Uma <i>&amp;</i> Muneesh
+              {liveWedding ? (
+                <CoupleName name={publicCoupleName} />
+              ) : (
+                <>Uma <i>&amp;</i> Muneesh</>
+              )}
               </span>
             </h1>
-            <p className="wedding-hero-date">December 11–13, 2026</p>
+            <p className="wedding-hero-date">{liveWedding ? liveDateRange : "December 11–13, 2026"}</p>
             <p className="wedding-hero-place">
-              Anand Bagh &amp; The Oberoi · Jaipur, India
+              {liveWedding ? livePlaceSummary : "Anand Bagh & The Oberoi · Jaipur, India"}
             </p>
             <p className="wedding-hero-note">
               With full hearts, we invite you to join our families for a few
@@ -199,7 +256,7 @@ export default async function WeddingSite({
               memories, and give our families one more reason to gather.
             </p>
             <p className="story-signoff">
-              With love, <span><CoupleName /></span>
+              With love, <span><CoupleName name={publicCoupleName} /></span>
             </p>
           </div>
         </section>
@@ -210,13 +267,13 @@ export default async function WeddingSite({
           aria-labelledby="celebrations-title"
         >
           <div className="section-heading">
-            <p className="section-overline">DECEMBER 11 — 13 · JAIPUR</p>
+            <p className="section-overline">{liveWedding ? "THE PUBLISHED WEDDING ITINERARY" : "DECEMBER 11 — 13 · JAIPUR"}</p>
             <h2 id="celebrations-title">The celebrations</h2>
             <p>Three days together, each with its own little rhythm.</p>
           </div>
           <div className="celebration-list">
             {events.map((event, index) => (
-              <article className="celebration-card" key={event.name}>
+              <article className="celebration-card" key={event.id}>
                 <div className="celebration-number">
                   <span>DAY</span>
                   <strong>{event.day}</strong>
@@ -231,22 +288,23 @@ export default async function WeddingSite({
                   <div className="celebration-meta">
                     <span>
                       <b>VENUE</b>
-                      {event.venue}
+                      {event.mapUrl ? <a href={event.mapUrl} target="_blank" rel="noreferrer">{event.venue}</a> : event.venue}
                     </span>
-                    <span>
-                      <b>ATTIRE</b>
+                    {event.attire ? <span>
+                      <b>GUEST NOTES</b>
                       {event.attire}
-                    </span>
+                    </span> : null}
                   </div>
                 </div>
                 <span className="celebration-index">0{index + 1}</span>
               </article>
             ))}
           </div>
-          <p className="sample-note">
-            Sample itinerary · Your invitation shows the events selected for
-            your household.
-          </p>
+          {events.length === 0 ? (
+            <p className="sample-note">No events have been published to this itinerary yet.</p>
+          ) : demoMode ? (
+            <p className="sample-note">Sample itinerary · Your invitation shows the events selected for your household.</p>
+          ) : null}
         </section>
 
         <section

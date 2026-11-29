@@ -1,5 +1,10 @@
 import Link from "next/link";
+import { ObjectId } from "mongodb";
 import { DemoNotice } from "@/components/demo-notice";
+import { isDemoMode } from "@/infrastructure/config";
+import { getWorkspaceContext } from "@/modules/auth/server";
+import { listWeddingEvents } from "@/modules/events/repository";
+import { formatEventDate, formatEventTime } from "@/modules/events/time";
 
 const events = [
   {
@@ -38,7 +43,42 @@ const expenses = [
   { title: "Family outfit fittings", category: "Attire", amount: "₹18,500" },
 ];
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const demoMode = isDemoMode();
+  const context = demoMode ? null : await getWorkspaceContext();
+  let scheduleEvents = events.map((event, index) => ({
+    ...event,
+    id: `demo-${index}`,
+    startAt: new Date([
+      "2026-11-28T05:30:00.000Z",
+      "2026-12-05T13:30:00.000Z",
+      "2026-12-12T11:00:00.000Z",
+      "2026-12-13T13:30:00.000Z",
+    ][index]),
+    timeZone: "Asia/Kolkata",
+    status: "published",
+  }));
+  if (context && !demoMode) {
+    try {
+      scheduleEvents = (await listWeddingEvents(new ObjectId(context.wedding.id)))
+        .filter((event) => event.status !== "cancelled")
+        .map((event) => ({
+          id: event._id.toHexString(),
+          day: new Intl.DateTimeFormat("en-IN", { timeZone: event.timeZone, day: "2-digit" }).format(event.startAt),
+          month: new Intl.DateTimeFormat("en-IN", { timeZone: event.timeZone, month: "short" }).format(event.startAt),
+          title: event.name,
+          time: `${formatEventTime(event.startAt, event.timeZone)}${event.endAt ? ` – ${formatEventTime(event.endAt, event.timeZone)}` : ""}`,
+          venue: event.venue?.name ?? "Venue to be announced",
+          startAt: event.startAt,
+          timeZone: event.timeZone,
+          status: event.status,
+        }));
+    } catch {
+      scheduleEvents = [];
+    }
+  }
+  const upcomingEvent = scheduleEvents[0];
+
   return (
     <div className="content dashboard-page">
       <DemoNotice />
@@ -46,7 +86,7 @@ export default function DashboardPage() {
       <div className="dashboard-heading">
         <div>
           <div className="eyebrow">Your wedding workspace</div>
-          <h1 className="serif">Welcome back, Uma</h1>
+          <h1 className="serif">Welcome back, {context?.user.displayName ?? "Uma"}</h1>
           <p>
             A thoughtful overview of the celebrations you’re planning together.
           </p>
@@ -69,19 +109,25 @@ export default function DashboardPage() {
           <span className="hero-kicker">
             <span className="hero-kicker-dot" /> A celebration in the making
           </span>
-          <h2 id="wedding-overview-title">
-            Uma <span>&amp;</span> Muneesh
-          </h2>
-          <p>Four days of joy with the people you love, in Jaipur.</p>
+          <h2 id="wedding-overview-title">{context?.wedding.name ?? <>Uma <span>&amp;</span> Muneesh</>}</h2>
+          <p>
+            {scheduleEvents.length > 0
+              ? `${scheduleEvents.length} celebrations planned with the people you love.`
+              : "Add your first event to begin planning the celebrations."}
+          </p>
           <div className="hero-details">
             <span>
-              <span aria-hidden="true">◷</span> December 12, 2026
+              <span aria-hidden="true">◷</span>{" "}
+              {upcomingEvent
+                ? formatEventDate(upcomingEvent.startAt, upcomingEvent.timeZone)
+                : "Dates to be announced"}
             </span>
             <span>
-              <span aria-hidden="true">⌖</span> Jaipur, Rajasthan
+              <span aria-hidden="true">⌖</span>{" "}
+              {upcomingEvent?.venue ?? "Venue to be announced"}
             </span>
           </div>
-          <Link href="/w/uma-muneesh" className="hero-link">
+          <Link href={`/w/${context?.wedding.slug ?? "uma-muneesh"}`} className="hero-link">
             Preview the wedding website <span aria-hidden="true">↗</span>
           </Link>
         </div>
@@ -89,13 +135,16 @@ export default function DashboardPage() {
           <div className="hero-event-topline">
             <span>Coming up</span>
             <span className="hero-event-date">
-              28 <small>NOV</small>
+              {upcomingEvent?.day ?? "—"} <small>{upcomingEvent?.month ?? "NEXT"}</small>
             </span>
           </div>
           <div className="hero-event-rule" />
-          <h3>Mehendi &amp; welcome lunch</h3>
+          <h3>{upcomingEvent?.title ?? "Your next celebration"}</h3>
           <p>
-            <span aria-hidden="true">◷</span> 11:00 AM · The Garden Courtyard
+            <span aria-hidden="true">◷</span>{" "}
+            {upcomingEvent
+              ? `${upcomingEvent.time} · ${upcomingEvent.venue}`
+              : "Add an event to start your schedule."}
           </p>
           <Link href="/workspace/events">
             View event details <span aria-hidden="true">→</span>
@@ -146,8 +195,8 @@ export default function DashboardPage() {
             </Link>
           </div>
           <div className="dashboard-event-list">
-            {events.map((event, index) => (
-              <div className="dashboard-event" key={event.title}>
+            {scheduleEvents.slice(0, 4).map((event, index) => (
+              <div className="dashboard-event" key={event.id}>
                 <div className={`dashboard-date tone-${index}`}>
                   <span>{event.month}</span>
                   <strong>{event.day}</strong>
@@ -160,9 +209,10 @@ export default function DashboardPage() {
                     {event.venue}
                   </p>
                 </div>
-                <span className="event-status">Published</span>
+                <span className="event-status">{event.status === "published" ? "Published" : "Draft"}</span>
               </div>
             ))}
+            {scheduleEvents.length === 0 ? <p className="dashboard-empty-events">No events yet. Add the first celebration to start your schedule.</p> : null}
           </div>
         </article>
 

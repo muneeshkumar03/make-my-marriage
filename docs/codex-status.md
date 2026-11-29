@@ -9,7 +9,8 @@ This file tracks major development milestones and the current state of the Make 
 - The project has a modular Next.js App Router foundation using TypeScript and the Node.js runtime.
 - A responsive wedding workspace shell and an Admin dashboard are in place. The dashboard follows the connected Stitch design direction and uses the Gather name selected for the product.
 - The wedding-specific public site at `/w/[slug]` now follows the new Stitch guest-site direction, including a hero, invitation entry point, story, itinerary, travel notes, album preview, and FAQ. It remains a static demo using sample wedding details.
-- Dashboard metrics, event schedule, RSVP summary, team, expenses, and album preview are demo content. They are not backed by production workflows or persisted application data.
+- Dashboard metrics, RSVP summary, team, expenses, and album preview remain demo content. They are not backed by production workflows or persisted application data.
+- Wedding events now have persisted Admin/Manager create, read, and update workflows using the configured MongoDB database. Event writes enforce the wedding's IANA time zone; Admin cancellation retains the record. Draft events stay private; published events appear in the public itinerary. The dashboard schedule reads from the same wedding-scoped collection in live mode. Demo mode continues to use labeled sample events.
 - Local development defaults to clearly labeled demo mode. Provider boundaries exist for MongoDB, Cloudflare R2, Resend, and durable jobs; live services are not provisioned or connected by this work.
 - Admin/Manager email-password sign-in and sign-out use database-backed revocable sessions. Workspace pages check the active user, membership, and wedding lifecycle server-side. A controlled CLI bootstrap creates the first two Admin accounts; local demo mode remains explicitly unauthenticated. Manager invitation, acceptance, resend, revoke, and restore workflows are implemented with hashed one-time tokens and a bounded email worker. Live invitation delivery is on hold until a sender domain is verified and Resend is configured; MongoDB connection and live workflows also remain unverified end to end.
 - Sign-out is available in the workspace top bar at desktop and mobile sizes. The wedding name is presented as static workspace context, and the displayed couple name uses a red heart in place of the ampersand.
@@ -29,13 +30,14 @@ This file tracks major development milestones and the current state of the Make 
 | 2026-11-29 | Authentication setup refinement  | Made the bootstrap and index scripts compatible with the current `tsx` module mode, and added safe, actionable bootstrap failure guidance. Database initialization remains pending until the MongoDB TLS/network issue is resolved.                                                                                                                               |
 | 2026-11-29 | Workspace and couple-name polish | Moved sign-out into the responsive top bar, removed a nonfunctional wedding switcher cue and redundant breadcrumb label, and displayed the couple name with a red heart across the app.                                                                                                                                                                           |
 | 2026-11-29 | Manager invitations              | Added Admin-only invitation/member APIs and Settings controls, seven-day hashed one-time setup tokens, acceptance and account setup, resend/revoke/restore actions, rate-limited invitation requests, and a bounded email worker with retry handling. Live invitation delivery is on hold until a sender domain is verified and Resend is configured; MongoDB connectivity also needs end-to-end verification. |
+| 2026-11-29 | Persisted wedding events         | Added Admin/Manager event CRUD APIs and responsive workspace controls, IANA time-zone handling with UTC persistence, draft/published visibility, and Admin-only cancellation. Dashboard and public itinerary use wedding-scoped event data in live mode; demo mode remains sample-only. Live MongoDB workflows still need end-to-end verification. |
 
 ## Suggested next work
 
-Manager invitation delivery is paused until a sender domain is available and verified. The next feature should follow the user's priority. The main implementation areas still include:
+Manager invitation delivery is paused until a sender domain is available and verified. Event workflows are implemented but still need live MongoDB verification. The main implementation areas still include:
 
 - Password reset/change, multi-session management, and shared-store authentication rate limiting before scaling.
-- Persisted wedding operations such as events, households, invitations, and household/event RSVPs.
+- Persisted wedding operations such as households, event invitations, and household/event RSVPs.
 - Remaining durable job handlers for photo processing/deletion and wedding retention; Manager-invitation email work has bounded retries and idempotent provider keys.
 - Direct-to-R2 photo uploads, background validation/processing, and album lifecycle behavior.
 - Additional transactional email templates and delivery-status webhooks through the configured provider.

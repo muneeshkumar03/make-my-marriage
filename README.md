@@ -33,9 +33,9 @@ The main MongoDB collection names and a first-pass index initializer match the d
 
 ## Integration status
 
-- **Working locally:** Next.js pages, responsive workspace and public wedding website shells, sample content, health endpoint, Admin/Manager email-password sign-in and sign-out, database-backed revocable sessions, workspace membership checks, Admin-created Manager invitations and acceptance, and password/token primitives using Node.js `crypto`.
-- **Boundaries only:** MongoDB connection/repository and index setup; guest-link access interfaces; Cloudflare R2 client creation; photo and retention job handling.
-- **Not implemented:** Password reset/change, multi-session management, guest token exchange and RSVP persistence, business CRUD, R2 presigning or image transformations, and email templates/delivery beyond Manager invitations. Login and invitation rate limits are process-local and need a shared store before horizontal scaling. UI controls labeled “coming soon” are placeholders.
+- **Working locally:** Next.js pages, responsive workspace and public wedding website shells, sample content, health endpoint, Admin/Manager email-password sign-in and sign-out, database-backed revocable sessions, workspace membership checks, Manager invitation setup workflows, persisted wedding event create/read/update/cancel, public display of published events, and password/token primitives using Node.js `crypto`.
+- **Boundaries only:** Guest-link access interfaces; Cloudflare R2 client creation; photo and retention job handling.
+- **Not implemented:** Password reset/change, multi-session management, guest token exchange and RSVP persistence, persisted wedding settings and other business records beyond events and memberships, R2 presigning or image transformations, and email templates/delivery beyond Manager invitations. Login and invitation rate limits are process-local and need a shared store before horizontal scaling. Demo mode continues to show sample events and does not persist changes.
 
 ### First Admin setup
 
@@ -54,7 +54,11 @@ Login and invitation throttling are process-local in this first pass. Use a shar
 
 An Admin can invite a family member from **Settings → People & access**. The invitee receives a one-time setup link that expires after seven days. A pending invitation can be resent or revoked; activated Manager access can be revoked or restored. Setup links are hashed in `authTokens`; their encrypted outbox payload is decrypted only by the email worker. The raw token is never returned by the Admin API.
 
-For live invitations, set `AUTH_TOKEN_ENCRYPTION_KEY` to a stable 32-byte key encoded as base64 (generate one with `openssl rand -base64 32`), configure `RESEND_API_KEY`, `EMAIL_FROM`, and `APP_BASE_URL`, then run `npm run worker` in a separate process with `DEMO_MODE=false`. Keep the encryption key stable while invitation jobs are queued. Do not use the example placeholder values. The worker processes only Manager-invitation email jobs; other job types remain queued.
+Live invitation delivery is on hold until you have a domain you control and have verified it with Resend. For live invitations, set `AUTH_TOKEN_ENCRYPTION_KEY` to a stable 32-byte key encoded as base64 (generate one with `openssl rand -base64 32`), configure a Resend API key, an `EMAIL_FROM` address on that verified domain, and `APP_BASE_URL`, then run `npm run worker` in a separate process with `DEMO_MODE=false`. Keep the encryption key stable while invitation jobs are queued. Do not use the example placeholder values. The worker processes only Manager-invitation email jobs; other job types remain queued.
+
+### Wedding events
+
+Admins and Managers can create, edit, and publish wedding events from **Workspace → Events** when live MongoDB mode is enabled. Drafts stay private to the planning workspace; published events appear in the public itinerary. Events use the wedding's IANA time zone and are stored as UTC dates. Admins can cancel an event; cancellation retains the record and removes it from the public itinerary. The default demo mode uses sample events and disables event writes.
 
 `GET /api/health` reports demo mode as healthy with MongoDB marked `demo`. In live mode it pings MongoDB and returns `503` if MongoDB is unavailable. This reports web readiness; it does not claim the worker or other providers are healthy.
 

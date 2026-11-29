@@ -161,6 +161,7 @@ export async function getWorkspaceContext(token?: string | null) {
       id: activeWedding._id.toHexString(),
       name: activeWedding.name,
       slug: activeWedding.slug,
+      timeZone: activeWedding.timeZone,
     },
   };
 }
