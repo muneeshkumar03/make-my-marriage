@@ -21,7 +21,7 @@ export type AuthTokenRecord = {
   _id: ObjectId;
   purpose: "password_reset" | "manager_invite";
   tokenHash: string;
-  userId?: string;
+  userId?: string | null;
   membershipId?: ObjectId;
   emailNormalized: string;
   expiresAt: Date;
@@ -31,12 +31,13 @@ export type AuthTokenRecord = {
 export type MembershipRecord = {
   _id: ObjectId;
   weddingId: ObjectId;
-  userId?: string;
+  userId?: string | null;
   emailNormalized: string;
   role: "admin" | "manager";
   status: "invited" | "active" | "revoked";
   invitedBy?: string | null;
   activatedAt?: Date | null;
+  revokedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 };

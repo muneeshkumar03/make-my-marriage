@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_COMBINED_ATTEMPTS = 5;
 const MAX_IP_ATTEMPTS = 30;
+const MAX_MANAGER_INVITES = 20;
+const MAX_TOKEN_ACTION_ATTEMPTS = 10;
 const MAX_ENTRIES = 20_000;
 
 // Process-local abuse control; use a shared limiter before horizontally scaling.
@@ -63,4 +65,42 @@ export function recordLoginAttempt(email: string, ipAddress: string) {
 
 export function clearLoginAttempts(email: string, ipAddress: string) {
   buckets.delete(keyFor("login", `${ipAddress}\u0000${email}`));
+}
+
+export function managerInviteIsRateLimited(userId: string, ipAddress: string) {
+  const now = Date.now();
+  sweep(now);
+  return (
+    isLimited(
+      keyFor("manager-invite-user", `${ipAddress}\u0000${userId}`),
+      MAX_MANAGER_INVITES,
+      now,
+    ) || isLimited(keyFor("manager-invite-ip", ipAddress), MAX_IP_ATTEMPTS, now)
+  );
+}
+
+export function recordManagerInviteAttempt(userId: string, ipAddress: string) {
+  const now = Date.now();
+  record(keyFor("manager-invite-user", `${ipAddress}\u0000${userId}`), now);
+  record(keyFor("manager-invite-ip", ipAddress), now);
+  sweep(now);
+}
+
+export function tokenActionIsRateLimited(tokenHash: string, ipAddress: string) {
+  const now = Date.now();
+  sweep(now);
+  return (
+    isLimited(
+      keyFor("token-action", `${ipAddress}\u0000${tokenHash}`),
+      MAX_TOKEN_ACTION_ATTEMPTS,
+      now,
+    ) || isLimited(keyFor("ip", ipAddress), MAX_IP_ATTEMPTS, now)
+  );
+}
+
+export function recordTokenAction(tokenHash: string, ipAddress: string) {
+  const now = Date.now();
+  record(keyFor("token-action", `${ipAddress}\u0000${tokenHash}`), now);
+  record(keyFor("ip", ipAddress), now);
+  sweep(now);
 }

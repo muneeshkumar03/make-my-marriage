@@ -5,9 +5,9 @@ import { SignInForm } from "@/components/sign-in-form";
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; invited?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, invited } = await searchParams;
   const demoMode = isDemoMode();
   return (
     <main className="auth-shell">
@@ -24,6 +24,12 @@ export default async function SignInPage({
           <p className="auth-error auth-page-error" role="alert">
             Sign-in services are temporarily unavailable. Please try again
             later.
+          </p>
+        ) : null}
+
+        {invited === "1" ? (
+          <p className="auth-success" role="status">
+            Your Manager account is ready. Sign in to continue.
           </p>
         ) : null}
 

@@ -1357,6 +1357,14 @@ button {
   color: #873f2c;
   font-size: 12px;
 }
+.auth-success {
+  padding: 10px 12px;
+  border: 1px solid #d8e5d8;
+  border-radius: 8px;
+  background: #edf4ed;
+  color: #405344;
+  font-size: 12px;
+}
 .auth-footnote,
 .auth-demo small {
   margin: 0;
@@ -1425,6 +1433,91 @@ button {
 .sign-out-error {
   color: #873f2c;
   font-size: 9px;
+}
+.manager-demo-note,
+.manager-access-note {
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: #f5efdf;
+  color: #776643;
+  font-size: 12px;
+}
+.manager-invite-form {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(180px, 1.2fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 18px;
+}
+.manager-invite-form .button {
+  min-height: 42px;
+  white-space: nowrap;
+}
+.manager-list-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 25px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.manager-list-heading h3 {
+  margin: 0;
+  font-size: 13px;
+}
+.manager-list-heading > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.manager-member-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.manager-member-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.manager-member-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.manager-member-info strong {
+  font-size: 12px;
+}
+.manager-member-info span {
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.manager-member-info .manager-email-state {
+  color: var(--green-dark);
+}
+.manager-member-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+.text-button {
+  border: 0;
+  padding: 5px 7px;
+  background: transparent;
+  color: var(--green-dark);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.text-button:hover {
+  text-decoration: underline;
+}
+.text-button.danger {
+  color: #9b4d36;
 }
 .photo-grid {
   display: grid;
@@ -1549,6 +1642,15 @@ button {
   }
   .photo-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 850px) {
+  .manager-invite-form {
+    grid-template-columns: 1fr;
+  }
+  .manager-invite-form .button {
+    width: 100%;
   }
 }
 

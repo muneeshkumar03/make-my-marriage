@@ -28,6 +28,9 @@ export async function ensureIndexes() {
       .collection(c.authTokens)
       .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db
+      .collection(c.authTokens)
+      .createIndex({ membershipId: 1, purpose: 1, usedAt: 1 }),
+    db
       .collection(c.weddings)
       .createIndex({ slug: 1 }, { unique: true, name: "weddings_slug_unique" }),
     db

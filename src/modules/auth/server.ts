@@ -109,7 +109,8 @@ export async function getWorkspaceContext(token?: string | null) {
       break;
     }
   }
-  if (!activeMembership || !activeWedding) return null;
+  if (!activeMembership || !activeMembership.userId || !activeWedding)
+    return null;
 
   const workspaceSession: WorkspaceSession = {
     userId: user._id,

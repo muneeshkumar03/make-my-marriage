@@ -19,7 +19,7 @@ To run the worker shell separately:
 npm run worker
 ```
 
-The demo worker logs its mode and waits for shutdown signals. It does not process jobs. Even with `DEMO_MODE=false`, it deliberately leaves jobs untouched until handlers are implemented.
+The demo worker logs its mode and waits for shutdown signals without claiming jobs. In live mode, the worker currently handles only queued Manager-invitation email jobs when MongoDB, Resend, and the token-encryption key are configured. Other job types remain untouched until their handlers are implemented.
 
 ## Project map
 
@@ -33,9 +33,9 @@ The main MongoDB collection names and a first-pass index initializer match the d
 
 ## Integration status
 
-- **Working locally:** Next.js pages, responsive workspace and public wedding website shells, sample content, health endpoint, Admin/Manager email-password sign-in and sign-out, database-backed revocable sessions, workspace membership checks, and password/token primitives using Node.js `crypto`.
-- **Boundaries only:** MongoDB connection/repository and index setup; guest-link access interfaces; Cloudflare R2 client creation; Resend client creation; MongoDB job record and atomic claim contract.
-- **Not implemented:** Manager invitations, password reset/change, multi-session management, guest token exchange and RSVP persistence, business CRUD, R2 presigning or image transformations, email templates/delivery, and job handlers/retries. UI controls labeled “coming soon” are placeholders.
+- **Working locally:** Next.js pages, responsive workspace and public wedding website shells, sample content, health endpoint, Admin/Manager email-password sign-in and sign-out, database-backed revocable sessions, workspace membership checks, Admin-created Manager invitations and acceptance, and password/token primitives using Node.js `crypto`.
+- **Boundaries only:** MongoDB connection/repository and index setup; guest-link access interfaces; Cloudflare R2 client creation; photo and retention job handling.
+- **Not implemented:** Password reset/change, multi-session management, guest token exchange and RSVP persistence, business CRUD, R2 presigning or image transformations, and email templates/delivery beyond Manager invitations. Login and invitation rate limits are process-local and need a shared store before horizontal scaling. UI controls labeled “coming soon” are placeholders.
 
 ### First Admin setup
 
@@ -48,7 +48,13 @@ npm run bootstrap:admin
 
 The interactive bootstrap runs only against an empty account/workspace database. It creates the initial wedding workspace and two Admin accounts; password input is hidden. It does not create public registration. After setup, open `/sign-in`. Never add real passwords or provider credentials to `.env.example` or source control.
 
-Login attempt throttling is process-local in this first pass. Use a shared rate-limit store before scaling the web app to multiple instances.
+Login and invitation throttling are process-local in this first pass. Use a shared rate-limit store before scaling the web app to multiple instances.
+
+### Manager invitations
+
+An Admin can invite a family member from **Settings → People & access**. The invitee receives a one-time setup link that expires after seven days. A pending invitation can be resent or revoked; activated Manager access can be revoked or restored. Setup links are hashed in `authTokens`; their encrypted outbox payload is decrypted only by the email worker. The raw token is never returned by the Admin API.
+
+For live invitations, set `AUTH_TOKEN_ENCRYPTION_KEY` to a stable 32-byte key encoded as base64 (generate one with `openssl rand -base64 32`), configure `RESEND_API_KEY`, `EMAIL_FROM`, and `APP_BASE_URL`, then run `npm run worker` in a separate process with `DEMO_MODE=false`. Keep the encryption key stable while invitation jobs are queued. Do not use the example placeholder values. The worker processes only Manager-invitation email jobs; other job types remain queued.
 
 `GET /api/health` reports demo mode as healthy with MongoDB marked `demo`. In live mode it pings MongoDB and returns `503` if MongoDB is unavailable. This reports web readiness; it does not claim the worker or other providers are healthy.
 

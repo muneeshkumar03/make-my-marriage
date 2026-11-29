@@ -31,3 +31,31 @@ export async function claimNextJob(workerId: string, leaseMs = 60_000) {
     { sort: { priority: -1, runAt: 1 }, returnDocument: "after" },
   );
 }
+
+/** Claims only the email job kind implemented by the current worker. */
+export async function claimNextManagerInvitationJob(
+  workerId: string,
+  leaseMs = 90_000,
+) {
+  const now = new Date();
+  return (await collection<JobRecord>(collections.jobs)).findOneAndUpdate(
+    {
+      type: "email.send",
+      "payload.kind": "manager_invitation",
+      $or: [
+        { state: "queued", runAt: { $lte: now } },
+        { state: "running", lockedUntil: { $lt: now } },
+      ],
+    },
+    {
+      $set: {
+        state: "running",
+        lockedBy: workerId,
+        lockedUntil: new Date(now.getTime() + leaseMs),
+        updatedAt: now,
+      },
+      $inc: { attempts: 1 },
+    },
+    { sort: { priority: -1, runAt: 1 }, returnDocument: "after" },
+  );
+}

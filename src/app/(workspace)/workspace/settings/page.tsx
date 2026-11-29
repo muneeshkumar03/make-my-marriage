@@ -1,6 +1,14 @@
 import { PageShell } from "@/components/page-shell";
 import { CoupleName } from "@/components/couple-name";
-export default function SettingsPage() {
+import { ManagerMembersPanel } from "@/components/manager-members-panel";
+import { isDemoMode } from "@/infrastructure/config";
+import { getWorkspaceContext } from "@/modules/auth/server";
+
+export default async function SettingsPage() {
+  const demoMode = isDemoMode();
+  const context = demoMode
+    ? null
+    : await getWorkspaceContext().catch(() => null);
   return (
     <PageShell
       eyebrow="Your wedding workspace"
@@ -15,7 +23,9 @@ export default function SettingsPage() {
           </div>
           <div className="check-row">
             <span>Couple</span>
-            <strong><CoupleName /></strong>
+            <strong>
+              <CoupleName name={context?.wedding.name ?? "Uma & Muneesh"} />
+            </strong>
           </div>
           <div className="check-row">
             <span>Wedding date</span>
@@ -33,14 +43,17 @@ export default function SettingsPage() {
         <article className="card">
           <div className="card-head">
             <h2>People & access</h2>
-            <span className="badge">2 Admins · 3 Managers</span>
+            <span className="badge gold">Admin-managed</span>
           </div>
           <p style={{ color: "var(--muted)" }}>
-            The couple are Admins. Family members can be invited as Managers.
+            Invite family members as Managers, resend setup links, and manage
+            their workspace access.
           </p>
-          <button className="button secondary">
-            Manage members (coming soon)
-          </button>
+          <ManagerMembersPanel
+            demoMode={demoMode}
+            role={context?.membership.role ?? null}
+            weddingId={context?.wedding.id ?? ""}
+          />
         </article>
       </div>
     </PageShell>
