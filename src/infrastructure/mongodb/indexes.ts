@@ -38,7 +38,9 @@ export async function ensureIndexes() {
       .createIndex({ weddingId: 1, emailNormalized: 1 }, { unique: true }),
     db.collection(c.events).createIndex({ weddingId: 1, startAt: 1 }),
     db.collection(c.households).createIndex({ weddingId: 1, name: 1 }),
+    db.collection(c.households).createIndex({ weddingId: 1, _id: -1 }),
     db.collection(c.guests).createIndex({ weddingId: 1, householdId: 1 }),
+    db.collection(c.guests).createIndex({ weddingId: 1, name: 1 }),
     db
       .collection(c.eventInvitations)
       .createIndex(

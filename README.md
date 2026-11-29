@@ -33,9 +33,9 @@ The main MongoDB collection names and a first-pass index initializer match the d
 
 ## Integration status
 
-- **Working locally:** Next.js pages, responsive workspace and public wedding website shells, sample content, health endpoint, Admin/Manager email-password sign-in and sign-out, database-backed revocable sessions, workspace membership checks, Manager invitation setup workflows, persisted wedding event create/read/update/cancel, public display of published events, and password/token primitives using Node.js `crypto`.
+- **Working locally:** Next.js pages, responsive workspace and public wedding website shells, sample content, health endpoint, Admin/Manager email-password sign-in and sign-out, database-backed revocable sessions, workspace membership checks, Manager invitation setup workflows, persisted wedding event create/read/update/cancel, household and named-guest management, public display of published events, and password/token primitives using Node.js `crypto`.
 - **Boundaries only:** Guest-link access interfaces; Cloudflare R2 client creation; photo and retention job handling.
-- **Not implemented:** Password reset/change, multi-session management, guest token exchange and RSVP persistence, persisted wedding settings and other business records beyond events and memberships, R2 presigning or image transformations, and email templates/delivery beyond Manager invitations. Login and invitation rate limits are process-local and need a shared store before horizontal scaling. Demo mode continues to show sample events and does not persist changes.
+- **Not implemented:** Password reset/change, multi-session management, guest invitation token exchange and RSVP persistence, event invitations, persisted wedding settings and expenses, R2 presigning or image transformations, and email templates/delivery beyond Manager invitations. Login and invitation rate limits are process-local and need a shared store before horizontal scaling. Demo mode continues to show sample events and guest records and does not persist changes.
 
 ### First Admin setup
 
@@ -59,6 +59,10 @@ Live invitation delivery is on hold until you have a domain you control and have
 ### Wedding events
 
 Admins and Managers can create, edit, and publish wedding events from **Workspace → Events** when live MongoDB mode is enabled. Drafts stay private to the planning workspace; published events appear in the public itinerary. Events use the wedding's IANA time zone and are stored as UTC dates. Admins can cancel an event; cancellation retains the record and removes it from the public itinerary. The default demo mode uses sample events and disables event writes.
+
+### Households and guests
+
+Admins and Managers can create and search households, record private contact details and planning notes, add named guests, and edit or deactivate guest records from **Workspace → Guests & RSVPs** when live MongoDB mode is enabled. Admins can deactivate households. Deactivation retains records and related invitation/RSVP history. Guest emails, phone numbers, and notes are returned only to authorized workspace members; no guest contact fields are exposed on public routes. Event invitations and RSVPs are separate workflows and are not implemented yet.
 
 `GET /api/health` reports demo mode as healthy with MongoDB marked `demo`. In live mode it pings MongoDB and returns `503` if MongoDB is unavailable. This reports web readiness; it does not claim the worker or other providers are healthy.
 

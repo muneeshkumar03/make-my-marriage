@@ -1,17 +1,25 @@
+import type { ObjectId } from "mongodb";
+
 export type HouseholdRecord = {
-  _id: string;
-  weddingId: string;
+  _id: ObjectId;
+  weddingId: ObjectId;
   name: string;
-  emailNormalized?: string;
-  phone?: string;
+  emailNormalized: string | null;
+  phone: string | null;
+  notes: string | null;
   status: "active" | "inactive";
+  createdAt: Date;
+  updatedAt: Date;
 };
 export type GuestRecord = {
-  _id: string;
-  weddingId: string;
-  householdId: string;
+  _id: ObjectId;
+  weddingId: ObjectId;
+  householdId: ObjectId;
   name: string;
-  email?: string;
-  phone?: string;
+  email: string | null;
+  phone: string | null;
+  notes: string | null;
   status: "active" | "inactive";
+  createdAt: Date;
+  updatedAt: Date;
 };
