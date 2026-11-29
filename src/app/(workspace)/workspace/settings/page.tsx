@@ -1,4 +1,5 @@
 import { PageShell } from "@/components/page-shell";
+import { CoupleName } from "@/components/couple-name";
 export default function SettingsPage() {
   return (
     <PageShell
@@ -14,7 +15,7 @@ export default function SettingsPage() {
           </div>
           <div className="check-row">
             <span>Couple</span>
-            <strong>Anaya Mehta & Arjun Kapoor</strong>
+            <strong><CoupleName /></strong>
           </div>
           <div className="check-row">
             <span>Wedding date</span>

@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The app starts in **demo mode** by default and uses clearly labeled sample content. No production credentials or MongoDB instance are needed. The dashboard is at `/workspace`; guest-facing samples are `/w/anaya-arjun`, `/i/demo-invitation`, and `/album/demo-album`.
+Open [http://localhost:3000](http://localhost:3000). The app starts in **demo mode** by default and uses clearly labeled sample content. No production credentials or MongoDB instance are needed. The dashboard is at `/workspace`; guest-facing samples are `/w/uma-muneesh`, `/i/demo-invitation`, and `/album/demo-album`.
 
 To run the worker shell separately:
 
@@ -29,13 +29,26 @@ The demo worker logs its mode and waits for shutdown signals. It does not proces
 - `src/worker`: separate graceful worker entry point.
 - `render.yaml`: Render web and worker service definitions.
 
-The main MongoDB collection names and a first-pass index initializer match the database structure PDF. Call `ensureIndexes()` from an explicitly controlled release task after reviewing existing data; it is not run automatically at app startup.
+The main MongoDB collection names and a first-pass index initializer match the database structure PDF. Run `npm run db:indexes` as an explicit operation after reviewing existing data; indexes are not created automatically at app startup.
 
 ## Integration status
 
-- **Working locally:** Next.js pages, responsive shell, sample content, health endpoint, password derivation and opaque token primitives using Node.js `crypto`.
-- **Boundaries only:** MongoDB connection/repository and index setup; app-owned session/membership and guest-link access interfaces; Cloudflare R2 client creation; Resend client creation; MongoDB job record and atomic claim contract.
-- **Not implemented:** login/session cookie routes, guest token exchange and RSVP persistence, business CRUD, R2 presigning or image transformations, email templates/delivery, and job handlers/retries. UI controls labeled “coming soon” are placeholders.
+- **Working locally:** Next.js pages, responsive workspace and public wedding website shells, sample content, health endpoint, Admin/Manager email-password sign-in and sign-out, database-backed revocable sessions, workspace membership checks, and password/token primitives using Node.js `crypto`.
+- **Boundaries only:** MongoDB connection/repository and index setup; guest-link access interfaces; Cloudflare R2 client creation; Resend client creation; MongoDB job record and atomic claim contract.
+- **Not implemented:** Manager invitations, password reset/change, multi-session management, guest token exchange and RSVP persistence, business CRUD, R2 presigning or image transformations, email templates/delivery, and job handlers/retries. UI controls labeled “coming soon” are placeholders.
+
+### First Admin setup
+
+Local development defaults to demo mode, where `/workspace` is available with sample data and sign-in is intentionally disabled. To use database-backed sign-in, configure `MONGODB_URI` in `.env.local`, set `DEMO_MODE=false`, review the target database, then run:
+
+```sh
+npm run db:indexes
+npm run bootstrap:admin
+```
+
+The interactive bootstrap runs only against an empty account/workspace database. It creates the initial wedding workspace and two Admin accounts; password input is hidden. It does not create public registration. After setup, open `/sign-in`. Never add real passwords or provider credentials to `.env.example` or source control.
+
+Login attempt throttling is process-local in this first pass. Use a shared rate-limit store before scaling the web app to multiple instances.
 
 `GET /api/health` reports demo mode as healthy with MongoDB marked `demo`. In live mode it pings MongoDB and returns `503` if MongoDB is unavailable. This reports web readiness; it does not claim the worker or other providers are healthy.
 
@@ -43,4 +56,4 @@ The main MongoDB collection names and a first-pass index initializer match the d
 
 Copy `.env.example` to `.env.local` if you want to configure local services. Keep all provider keys server-side; do not add them to `NEXT_PUBLIC_*` variables. The example contains placeholders only. `render.yaml` defaults both services to demo mode; configure private Render environment values before using real services.
 
-The product documents conflict on auth library use: the architecture proposal says Better Auth, while the database/API documents say application-managed auth without a third-party auth library. The project instruction resolves this scaffold in favor of application-owned auth. The PRD leaves several release behaviors open; those flows remain unimplemented. No separate Stitch export or standalone UI design document was present, so the visual shell uses a restrained editorial wedding palette based on the responsive and guest-friendly product requirements.
+The product documents conflict on auth library use: the architecture proposal says Better Auth, while the database/API documents say application-managed auth without a third-party auth library. The project instruction resolves this scaffold in favor of application-owned auth. The PRD leaves several release behaviors open; those flows remain unimplemented. The public wedding website follows the connected Stitch guest-site design direction, adapted to the selected Gather brand. It uses demo wedding content; invitation lookup, RSVPs, and photo uploads are not connected to live workflows.

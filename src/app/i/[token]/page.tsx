@@ -1,3 +1,5 @@
+import { CoupleName } from "@/components/couple-name";
+
 export default async function InvitationPage() {
   return (
     <main className="guest-shell">
@@ -11,7 +13,7 @@ export default async function InvitationPage() {
       <section className="guest-main" style={{ maxWidth: 620 }}>
         <div className="guest-kicker">You’re invited</div>
         <h1 className="guest-title" style={{ fontSize: 50 }}>
-          Anaya & Arjun
+          <CoupleName />
         </h1>
         <p className="guest-sub">
           We’d be so happy to have you with us as we begin our next chapter.

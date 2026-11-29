@@ -22,7 +22,7 @@ export async function derivePassword(
 ) {
   const hash = await derive(password, Buffer.from(salt, "base64"));
   return {
-    scheme: "scrypt",
+    scheme: "scrypt" as const,
     salt,
     hash: hash.toString("base64"),
     parameters: { N: 16384, r: 8, p: 1, keyLength: KEY_LENGTH },

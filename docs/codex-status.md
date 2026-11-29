@@ -1,6 +1,6 @@
 # Codex Project Status
 
-Last updated: 2026-11-27
+Last updated: 2026-11-29
 
 This file tracks major development milestones and the current state of the Make My Marriage project. Product requirements and architecture remain defined by the source documents in this folder and the repository guidance in `AGENTS.md`.
 
@@ -8,25 +8,32 @@ This file tracks major development milestones and the current state of the Make 
 
 - The project has a modular Next.js App Router foundation using TypeScript and the Node.js runtime.
 - A responsive wedding workspace shell and an Admin dashboard are in place. The dashboard follows the connected Stitch design direction and uses the Gather name selected for the product.
+- The wedding-specific public site at `/w/[slug]` now follows the new Stitch guest-site direction, including a hero, invitation entry point, story, itinerary, travel notes, album preview, and FAQ. It remains a static demo using sample wedding details.
 - Dashboard metrics, event schedule, RSVP summary, team, expenses, and album preview are demo content. They are not backed by production workflows or persisted application data.
 - Local development defaults to clearly labeled demo mode. Provider boundaries exist for MongoDB, Cloudflare R2, Resend, and durable jobs; live services are not provisioned or connected by this work.
-- Authentication and security primitives are part of the foundation, but end-to-end sign-in/session flows and role-scoped product operations are still future work.
+- Admin/Manager email-password sign-in and sign-out use database-backed revocable sessions. Workspace pages check the active user, membership, and wedding lifecycle server-side. A controlled CLI bootstrap creates the first two Admin accounts; local demo mode remains explicitly unauthenticated. The local MongoDB URI is configured, but the latest connection attempt failed during TLS negotiation, so database index setup, account bootstrap, and live sign-in have not yet been verified end to end.
+- Sign-out is available in the workspace top bar at desktop and mobile sizes. The wedding name is presented as static workspace context, and the displayed couple name uses a red heart in place of the ampersand.
 - RSVP dashboard figures were corrected to be internally consistent: 124 responses (67%), 18 declined, and 44 pending out of 186 invited.
 - Source formatting and TypeScript type checking were completed during the foundation/dashboard work.
+- The current implementation passes `npm run typecheck` and `npm run build`.
 
 ## Milestones
 
-| Date | Milestone | Details |
-| --- | --- | --- |
-| 2026-11-27 | Wedding platform foundation | Added the modular application structure, responsive workspace shell, demo mode, health endpoint, security primitives, provider boundaries, and a separate worker shell. See commit `ebc909d`. |
-| 2026-11-27 | Admin dashboard | Refreshed the wedding workspace dashboard around the selected Gather visual direction, with overview sections for upcoming events, RSVPs, team, expenses, and albums. Content and interactions remain demo placeholders. See commit `526b1d9`. |
-| 2026-11-27 | RSVP figures corrected | Updated the dashboard response figures for consistency. See commit `db9f2d6`. |
+| Date       | Milestone                     | Details                                                                                                                                                                                                                                        |
+| ---------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-27 | Wedding platform foundation   | Added the modular application structure, responsive workspace shell, demo mode, health endpoint, security primitives, provider boundaries, and a separate worker shell. See commit `ebc909d`.                                                  |
+| 2026-11-27 | Admin dashboard               | Refreshed the wedding workspace dashboard around the selected Gather visual direction, with overview sections for upcoming events, RSVPs, team, expenses, and albums. Content and interactions remain demo placeholders. See commit `526b1d9`. |
+| 2026-11-27 | RSVP figures corrected        | Updated the dashboard response figures for consistency. See commit `db9f2d6`.                                                                                                                                                                  |
+| 2026-11-27 | Public wedding website design | Expanded `/w/[slug]` into a responsive guest-facing wedding site based on the Stitch screen and Gather branding. Invitation and album destinations remain demo previews; wedding details are not loaded from persisted records.                |
+| 2026-11-27 | Authentication foundation     | Added Admin/Manager sign-in and sign-out, hashed opaque session tokens, secure cookie settings, workspace membership checks, an empty-database Admin bootstrap CLI, and login abuse limiting.                                                  |
+| 2026-11-29 | Authentication setup refinement | Made the bootstrap and index scripts compatible with the current `tsx` module mode, and added safe, actionable bootstrap failure guidance. Database initialization remains pending until the MongoDB TLS/network issue is resolved.          |
+| 2026-11-29 | Workspace and couple-name polish | Moved sign-out into the responsive top bar, removed a nonfunctional wedding switcher cue and redundant breadcrumb label, and displayed the couple name with a red heart across the app.                                                  |
 
 ## Suggested next work
 
 The next feature should follow the user's priority. The main implementation areas still include:
 
-- App-owned authentication, sessions, wedding membership, and server-side Admin/Manager authorization.
+- Manager invitations, password reset/change, multi-session management, and shared-store login rate limiting before scaling.
 - Persisted wedding operations such as events, households, invitations, and household/event RSVPs.
 - Durable job handlers and worker processing with idempotency, leases, retry limits, and safe shutdown.
 - Direct-to-R2 photo uploads, background validation/processing, and album lifecycle behavior.

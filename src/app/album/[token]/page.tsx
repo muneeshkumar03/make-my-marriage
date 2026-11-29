@@ -1,3 +1,5 @@
+import { CoupleName } from "@/components/couple-name";
+
 export default function AlbumPage() {
   return (
     <main className="guest-shell">
@@ -11,7 +13,7 @@ export default function AlbumPage() {
       <section className="guest-main">
         <div className="guest-kicker">A day to keep close</div>
         <h1 className="guest-title" style={{ fontSize: 50 }}>
-          Anaya & Arjun
+          <CoupleName />
         </h1>
         <p className="guest-sub">
           A few favorite moments from our celebration. Add yours to the

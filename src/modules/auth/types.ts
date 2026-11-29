@@ -1,8 +1,11 @@
+import type { ObjectId } from "mongodb";
+
 export type UserRecord = {
   _id: string;
   displayName: string;
   email: string;
   emailNormalized: string;
+  status: "active" | "locked" | "disabled";
   passwordCredential: {
     scheme: "scrypt";
     salt: string;
@@ -15,24 +18,25 @@ export type UserRecord = {
   updatedAt: Date;
 };
 export type AuthTokenRecord = {
-  _id: string;
-  purpose: "password_reset" | "manager_invitation";
+  _id: ObjectId;
+  purpose: "password_reset" | "manager_invite";
   tokenHash: string;
   userId?: string;
-  membershipId?: string;
+  membershipId?: ObjectId;
   emailNormalized: string;
   expiresAt: Date;
-  consumedAt: Date | null;
+  usedAt: Date | null;
   createdAt: Date;
 };
 export type MembershipRecord = {
-  _id: string;
-  weddingId: string;
+  _id: ObjectId;
+  weddingId: ObjectId;
   userId?: string;
-  displayName: string;
   emailNormalized: string;
   role: "admin" | "manager";
   status: "invited" | "active" | "revoked";
+  invitedBy?: string | null;
+  activatedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 };

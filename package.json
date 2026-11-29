@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "worker": "tsx src/worker/main.ts",
+    "db:indexes": "tsx scripts/ensure-indexes.ts",
+    "bootstrap:admin": "tsx scripts/bootstrap-admin.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

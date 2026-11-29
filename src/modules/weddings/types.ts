@@ -1,11 +1,16 @@
+import type { ObjectId } from "mongodb";
+
 export type WeddingRecord = {
-  _id: string;
+  _id: ObjectId;
+  name: string;
   slug: string;
-  couple: { partnerOne: string; partnerTwo: string };
+  locale: "en";
   timeZone: string;
   currency: string;
-  locale: "en";
-  lifecycle: "active" | "archived" | "deleting" | "deleted";
+  lifecycle: "active" | "archived" | "deletion_pending" | "deleted";
+  retentionChoice: "indefinite" | "archive" | "delete";
+  albumPublicUntil: Date | null;
+  archivedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 };

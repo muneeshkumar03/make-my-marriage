@@ -1,4 +1,5 @@
 import { PageShell } from "@/components/page-shell";
+import { CoupleName } from "@/components/couple-name";
 export default function AlbumPage() {
   return (
     <PageShell
@@ -26,7 +27,7 @@ export default function AlbumPage() {
             <strong
               style={{ fontFamily: "'Playfair Display',serif", fontSize: 24 }}
             >
-              Anaya & Arjun
+              <CoupleName />
             </strong>
             <span>Wedding memories · December 2026</span>
           </div>

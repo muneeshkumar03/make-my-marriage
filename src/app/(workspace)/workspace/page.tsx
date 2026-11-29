@@ -46,7 +46,7 @@ export default function DashboardPage() {
       <div className="dashboard-heading">
         <div>
           <div className="eyebrow">Your wedding workspace</div>
-          <h1 className="serif">Welcome back, Anaya</h1>
+          <h1 className="serif">Welcome back, Uma</h1>
           <p>
             A thoughtful overview of the celebrations you’re planning together.
           </p>
@@ -70,7 +70,7 @@ export default function DashboardPage() {
             <span className="hero-kicker-dot" /> A celebration in the making
           </span>
           <h2 id="wedding-overview-title">
-            Anaya <span>&amp;</span> Arjun
+            Uma <span>&amp;</span> Muneesh
           </h2>
           <p>Four days of joy with the people you love, in Jaipur.</p>
           <div className="hero-details">
@@ -81,7 +81,7 @@ export default function DashboardPage() {
               <span aria-hidden="true">⌖</span> Jaipur, Rajasthan
             </span>
           </div>
-          <Link href="/w/anaya-arjun" className="hero-link">
+          <Link href="/w/uma-muneesh" className="hero-link">
             Preview the wedding website <span aria-hidden="true">↗</span>
           </Link>
         </div>

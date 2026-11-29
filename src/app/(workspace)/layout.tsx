@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { isDemoMode } from "@/infrastructure/config";
+import { getWorkspaceContext } from "@/modules/auth/server";
+import { SignOutButton } from "@/components/sign-out-button";
+import { CoupleName } from "@/components/couple-name";
 
 const links = [
   ["⌂", "Overview", "/workspace"],
@@ -9,9 +14,23 @@ const links = [
   ["⚙", "Settings", "/workspace/settings"],
 ];
 
-export default function WorkspaceLayout({
+export default async function WorkspaceLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const demoMode = isDemoMode();
+  let context = null;
+  if (!demoMode) {
+    try {
+      context = await getWorkspaceContext();
+    } catch {
+      redirect("/sign-in?error=unavailable");
+    }
+    if (!context) redirect("/sign-in");
+  }
+  const weddingName = context?.wedding.name ?? "Uma & Muneesh";
+  const displayName = context?.user.displayName ?? "Uma";
+  const roleLabel = context?.membership.role === "admin" ? "Admin" : "Manager";
+
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -21,7 +40,9 @@ export default function WorkspaceLayout({
         </Link>
         <div className="wedding-switch">
           <div className="eyebrow">Your wedding</div>
-          <div className="switch-title">Anaya & Arjun⌄</div>
+          <div className="switch-title">
+            <CoupleName name={weddingName} />
+          </div>
         </div>
         <div className="nav-label">Workspace</div>
         <nav className="nav">
@@ -42,10 +63,12 @@ export default function WorkspaceLayout({
             </a>
           </div>
           <div className="user-row">
-            <div className="avatar">A</div>
+            <div className="avatar">
+              {displayName.slice(0, 1).toUpperCase()}
+            </div>
             <div className="user-meta">
-              <strong>Anaya Mehta</strong>
-              <span>Admin · Demo account</span>
+              <strong>{displayName}</strong>
+              <span>{context ? roleLabel : "Admin · Demo account"}</span>
             </div>
           </div>
         </div>
@@ -56,19 +79,24 @@ export default function WorkspaceLayout({
             <span className="brand-mark">g</span> gather
           </div>
           <div className="crumb">
-            Workspace <span style={{ color: "#c2c1b9" }}> / </span>{" "}
-            <strong style={{ color: "#363934" }}>Anaya & Arjun</strong>
+            <strong style={{ color: "#363934" }}>
+              <CoupleName name={weddingName} />
+            </strong>
           </div>
           <div className="top-actions">
-            <a className="top-link" href="/w/anaya-arjun">
+            <a
+              className="top-link"
+              href={`/w/${context?.wedding.slug ?? "uma-muneesh"}`}
+            >
               ↗ View wedding site
             </a>
             <span
               className="avatar"
               style={{ width: 30, height: 30, fontSize: 11 }}
             >
-              A
+              {displayName.slice(0, 1).toUpperCase()}
             </span>
+            {context ? <SignOutButton /> : null}
           </div>
         </header>
         {children}
