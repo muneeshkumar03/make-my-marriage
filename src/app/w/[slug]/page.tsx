@@ -120,7 +120,7 @@ export default async function WeddingSite({
         attire: event.guestInstructions ?? "",
         description: event.description ?? "",
       })) ?? []);
-  const publicCoupleName = liveWedding?.name ?? "Uma & Muneesh";
+  const publicCoupleName = liveWedding?.name ?? "Wedding celebration";
   const liveStart = liveEvents?.events[0];
   const liveEnd = liveEvents?.events.at(-1);
   const liveDateRange = liveStart
@@ -173,11 +173,7 @@ export default async function WeddingSite({
             <h1 id="wedding-title">
               The Wedding of
               <span>
-              {liveWedding ? (
-                <CoupleName name={publicCoupleName} />
-              ) : (
-                <>Uma <i>&amp;</i> Muneesh</>
-              )}
+              <CoupleName name={publicCoupleName} />
               </span>
             </h1>
             <p className="wedding-hero-date">{liveWedding ? liveDateRange : "December 11–13, 2026"}</p>
@@ -404,7 +400,7 @@ export default async function WeddingSite({
             <small>MADE FOR THE MOMENTS THAT BRING US TOGETHER</small>
           </span>
         </Link>
-        <p><CoupleName /> · Jaipur · December 2026</p>
+        <p><CoupleName name={publicCoupleName} /></p>
         <p className="wedding-demo-footnote">
           Demo wedding website · sample details and placeholder interactions
         </p>

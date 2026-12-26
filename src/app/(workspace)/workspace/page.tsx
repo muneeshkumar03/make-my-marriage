@@ -86,7 +86,7 @@ export default async function DashboardPage() {
       <div className="dashboard-heading">
         <div>
           <div className="eyebrow">Your wedding workspace</div>
-          <h1 className="serif">Welcome back, {context?.user.displayName ?? "Uma"}</h1>
+          <h1 className="serif">{context ? `Welcome back, ${context.user.displayName}` : "Wedding workspace"}</h1>
           <p>
             A thoughtful overview of the celebrations you’re planning together.
           </p>
@@ -109,7 +109,7 @@ export default async function DashboardPage() {
           <span className="hero-kicker">
             <span className="hero-kicker-dot" /> A celebration in the making
           </span>
-          <h2 id="wedding-overview-title">{context?.wedding.name ?? <>Uma <span>&amp;</span> Muneesh</>}</h2>
+          <h2 id="wedding-overview-title">{context?.wedding.name ?? "Wedding celebration"}</h2>
           <p>
             {scheduleEvents.length > 0
               ? `${scheduleEvents.length} celebrations planned with the people you love.`
@@ -127,7 +127,7 @@ export default async function DashboardPage() {
               {upcomingEvent?.venue ?? "Venue to be announced"}
             </span>
           </div>
-          <Link href={`/w/${context?.wedding.slug ?? "uma-muneesh"}`} className="hero-link">
+          <Link href={`/w/${context?.wedding.slug ?? "demo-wedding"}`} className="hero-link">
             Preview the wedding website <span aria-hidden="true">↗</span>
           </Link>
         </div>

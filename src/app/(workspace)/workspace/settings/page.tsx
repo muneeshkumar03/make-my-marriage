@@ -30,7 +30,7 @@ export default async function SettingsPage() {
           <div className="check-row">
             <span>Couple</span>
             <strong>
-              <CoupleName name={context?.wedding.name ?? "Uma & Muneesh"} />
+              <CoupleName name={context?.wedding.name ?? "Wedding workspace"} />
             </strong>
           </div>
           <div className="check-row">

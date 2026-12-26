@@ -67,7 +67,7 @@ export async function GET(
       : [];
     const usersById = new Map(users.map((user) => [user._id, user]));
     const inviteEmails = memberships
-      .filter((membership) => membership.role === "manager")
+      .filter((membership) => membership.status === "invited" || membership.role === "manager")
       .map((membership) => membership.emailNormalized);
     const deliveries = inviteEmails.length
       ? await db
@@ -98,11 +98,11 @@ export async function GET(
           role: membership.role,
           status: membership.status,
           createdAt: membership.createdAt.toISOString(),
-          emailProvider: membership.role === "manager"
+          emailProvider: membership.role === "manager" || membership.status === "invited"
             ? (deliveryByEmail.get(membership.emailNormalized)?.deliveryProvider ?? null)
             : null,
           emailStatus:
-            membership.role === "manager"
+            membership.role === "manager" || membership.status === "invited"
               ? (deliveryByEmail.get(membership.emailNormalized)?.status ??
                 null)
               : null,

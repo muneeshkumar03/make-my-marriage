@@ -19,7 +19,7 @@ export type UserRecord = {
 };
 export type AuthTokenRecord = {
   _id: ObjectId;
-  purpose: "password_reset" | "manager_invite";
+  purpose: "password_reset" | "manager_invite" | "admin_invite";
   tokenHash: string;
   userId?: string | null;
   membershipId?: ObjectId;

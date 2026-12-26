@@ -5,9 +5,9 @@ import { SignInForm } from "@/components/sign-in-form";
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; invited?: string }>;
+  searchParams: Promise<{ error?: string; invited?: string; logout?: string; reset?: string }>;
 }) {
-  const { error, invited } = await searchParams;
+  const { error, invited, logout, reset } = await searchParams;
   const demoMode = isDemoMode();
   return (
     <main className="auth-shell">
@@ -32,6 +32,17 @@ export default async function SignInPage({
             Your Manager account is ready. Sign in to continue.
           </p>
         ) : null}
+        {reset === "1" ? (
+          <p className="auth-success" role="status">
+            Your password has been updated. Sign in with your new password.
+          </p>
+        ) : null}
+        {logout === "revocation-unavailable" ? (
+          <p className="auth-error auth-page-error" role="alert">
+            You have been signed out of this browser. The server could not revoke
+            the session and it may remain valid until it expires.
+          </p>
+        ) : null}
 
         {demoMode ? (
           <div className="auth-demo">
@@ -51,10 +62,11 @@ export default async function SignInPage({
           <SignInForm />
         )}
 
-        <Link href="/w/uma-muneesh" className="auth-guest-link">
+        <Link href="/w/demo-wedding" className="auth-guest-link">
           Visiting as a guest? View the wedding website{" "}
           <span aria-hidden="true">↗</span>
         </Link>
+        <Link href="/register" className="auth-guest-link">Create an Admin account</Link>
       </section>
     </main>
   );

@@ -22,7 +22,7 @@ export async function queueManagerInvitation(input: {
   const deliveryId = new ObjectId();
   const tokenRecord: AuthTokenRecord = {
     _id: authTokenId,
-    purpose: "manager_invite",
+    purpose: input.membership.role === "admin" ? "admin_invite" : "manager_invite",
     tokenHash: hashToken(rawToken),
     membershipId: input.membership._id,
     emailNormalized: input.membership.emailNormalized,

@@ -2,7 +2,7 @@ type CoupleNameProps = {
   name?: string;
 };
 
-export function CoupleName({ name = "Uma & Muneesh" }: CoupleNameProps) {
+export function CoupleName({ name = "Wedding celebration" }: CoupleNameProps) {
   const parts = name.split("&");
   if (parts.length !== 2) return <>{name}</>;
 

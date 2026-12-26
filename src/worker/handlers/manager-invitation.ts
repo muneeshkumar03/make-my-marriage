@@ -88,7 +88,7 @@ export async function sendManagerInvitation(job: JobRecord) {
     .findOne({
       _id: authTokenId,
       tokenHash: hashToken(rawToken),
-      purpose: "manager_invite",
+      purpose: { $in: ["manager_invite", "admin_invite"] },
       usedAt: null,
       expiresAt: { $gt: new Date() },
     });
@@ -99,7 +99,7 @@ export async function sendManagerInvitation(job: JobRecord) {
       _id: authToken.membershipId,
       weddingId,
       emailNormalized: delivery.recipientEmail,
-      role: "manager",
+      role: authToken.purpose === "admin_invite" ? "admin" : "manager",
       status: "invited",
     });
   const wedding = await db
@@ -109,6 +109,7 @@ export async function sendManagerInvitation(job: JobRecord) {
       lifecycle: "active",
     });
   if (!membership || !wedding) return "cancelled" as const;
+  const invitedRole = membership.role === "admin" ? "Admin" : "Manager";
 
   const baseUrl = new URL(process.env.APP_BASE_URL || "http://localhost:3000");
   if (process.env.NODE_ENV === "production" && baseUrl.protocol !== "https:") {
@@ -139,8 +140,8 @@ export async function sendManagerInvitation(job: JobRecord) {
         from,
         to: delivery.recipientEmail,
         subject: `You're invited to plan ${wedding.name}`,
-        text: `Hello ${recipientName},\n\nYou have been invited to join ${wedding.name} as a Manager. Set up your account using this one-time link: ${invitationUrl}\n\nThe link expires in seven days.`,
-        html: `<p>Hello ${safeName},</p><p>You have been invited to join <strong>${safeWedding}</strong> as a Manager.</p><p><a href="${safeUrl}">Set up your account</a></p><p>This one-time link expires in seven days.</p>`,
+        text: `Hello ${recipientName},\n\nYou have been invited to join ${wedding.name} as an ${invitedRole}. Set up your account using this one-time link: ${invitationUrl}\n\nThe link expires in seven days.`,
+        html: `<p>Hello ${safeName},</p><p>You have been invited to join <strong>${safeWedding}</strong> as an ${invitedRole}.</p><p><a href="${safeUrl}">Set up your account</a></p><p>This one-time link expires in seven days.</p>`,
       },
       { idempotencyKey: delivery.deliveryKey },
     );

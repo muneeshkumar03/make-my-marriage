@@ -96,7 +96,7 @@ export async function POST(
           {
             _id: membershipObjectId,
             weddingId: weddingObjectId,
-            role: "manager",
+            role: { $in: ["admin", "manager"] },
           },
           { session },
         );
@@ -127,7 +127,7 @@ export async function POST(
           .updateMany(
             {
               membershipId: membershipObjectId,
-              purpose: "manager_invite",
+              purpose: { $in: ["manager_invite", "admin_invite"] },
               usedAt: null,
             },
             { $set: { usedAt: now } },

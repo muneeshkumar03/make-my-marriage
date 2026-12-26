@@ -104,3 +104,17 @@ export function recordTokenAction(tokenHash: string, ipAddress: string) {
   record(keyFor("ip", ipAddress), now);
   sweep(now);
 }
+
+export function passwordResetRequestIsLimited(email: string, ipAddress: string) {
+  const now = Date.now();
+  sweep(now);
+  return isLimited(keyFor("reset-email", email), 3, now) ||
+    isLimited(keyFor("reset-ip", ipAddress), MAX_IP_ATTEMPTS, now);
+}
+
+export function recordPasswordResetRequest(email: string, ipAddress: string) {
+  const now = Date.now();
+  record(keyFor("reset-email", email), now);
+  record(keyFor("reset-ip", ipAddress), now);
+  sweep(now);
+}

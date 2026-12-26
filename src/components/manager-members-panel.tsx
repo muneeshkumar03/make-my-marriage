@@ -38,6 +38,7 @@ export function ManagerMembersPanel({
   const [members, setMembers] = useState<Member[]>([]);
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"admin" | "manager">("manager");
   const [loading, setLoading] = useState(!demoMode && role === "admin");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -82,7 +83,7 @@ export function ManagerMembersPanel({
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ displayName, email }),
+          body: JSON.stringify({ displayName, email, role: inviteRole }),
         },
       );
       const payload = (await response.json().catch(() => ({}))) as ErrorPayload;
@@ -93,7 +94,7 @@ export function ManagerMembersPanel({
       setDisplayName("");
       setEmail("");
       setNotice(
-        "Manager invitation queued. The worker will email the setup link when email delivery is configured and running.",
+        "Team invitation queued. The worker will deliver the setup link when configured and running.",
       );
       await loadMembers();
     } catch (cause) {
@@ -168,8 +169,8 @@ export function ManagerMembersPanel({
       ) : null}
       <div className="manager-invite-intro">
         <div className="manager-invite-title-row">
-          <h3>Invite a Manager</h3>
-          <span className="manager-role-badge">Role: Manager</span>
+        <h3>Invite a team member</h3>
+        <span className="manager-role-badge">Team access</span>
         </div>
         <p>
           Managers can help plan the wedding and manage guests and events. Admins
@@ -216,8 +217,13 @@ export function ManagerMembersPanel({
             placeholder="family@example.com"
           />
         </label>
+        <label className="auth-field"><span>Role</span>
+          <select value={inviteRole} disabled={!canInvite || submitting} onChange={(event) => setInviteRole(event.target.value as "admin" | "manager")}>
+            <option value="manager">Manager</option><option value="admin">Admin</option>
+          </select>
+        </label>
         <button className="button" disabled={!canInvite || submitting} type="submit">
-          {submitting ? "Queuing invitation…" : "Invite as Manager"}
+          {submitting ? "Queuing invitation…" : "Send invitation"}
         </button>
       </form>
 
@@ -263,21 +269,19 @@ export function ManagerMembersPanel({
                 <strong>{member.displayName ?? member.email}</strong>
                 {member.displayName ? <span>{member.email}</span> : null}
                 <span className={`manager-status-pill is-${member.status}`}>
-                  {member.role === "admin"
-                    ? "Admin"
-                    : member.status === "invited"
+                  {member.status === "invited"
                       ? "Invitation pending"
                       : member.status === "active"
-                        ? "Manager"
+                        ? member.role === "admin" ? "Admin" : "Manager"
                         : "Access revoked"}
                 </span>
-                {member.role === "manager" && member.status === "invited" ? (
+                {member.status === "invited" ? (
                   <span className="manager-email-state">
                     Email: {member.emailProvider === "local" && member.emailStatus === "accepted" ? "captured locally" : (member.emailStatus ?? "not queued")}
                   </span>
                 ) : null}
               </div>
-              {member.role === "manager" ? (
+              {member.role === "manager" || member.status !== "active" ? (
                 <div className="manager-member-actions">
                   {member.status === "invited" ||
                   (member.status === "revoked" && !member.displayName) ? (
@@ -290,7 +294,7 @@ export function ManagerMembersPanel({
                       Resend invite
                     </button>
                   ) : null}
-                  {member.status === "active" ? (
+                  {member.status === "invited" || member.status === "active" ? (
                     <button
                       className="text-button danger"
                       onClick={() => void memberAction(member, "revoked")}

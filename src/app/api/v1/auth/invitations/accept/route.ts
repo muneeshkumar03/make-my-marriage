@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { isDemoMode } from "@/infrastructure/config";
 import { getDatabase, getMongoClient } from "@/infrastructure/mongodb/client";
 import { collections } from "@/infrastructure/mongodb/collections";
+import { hasUniqueAccountEmailIndex } from "@/infrastructure/mongodb/account-index";
 import { requestHasSameOrigin } from "@/modules/auth/csrf";
 import {
   createOpaqueToken,
@@ -129,7 +130,7 @@ export async function POST(request: NextRequest) {
       .collection<AuthTokenRecord>(collections.authTokens)
       .findOne({
         tokenHash,
-        purpose: "manager_invite",
+        purpose: { $in: ["manager_invite", "admin_invite"] },
         usedAt: null,
         expiresAt: { $gt: now },
       });
@@ -141,7 +142,7 @@ export async function POST(request: NextRequest) {
       .findOne({
         _id: tokenRecord.membershipId,
         emailNormalized: tokenRecord.emailNormalized,
-        role: "manager",
+        role: tokenRecord.purpose === "admin_invite" ? "admin" : "manager",
         status: "invited",
         $or: [{ userId: null }, { userId: { $exists: false } }],
       });
@@ -157,6 +158,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: INVALID_INVITATION }, { status: 400 });
 
     const users = db.collection<UserRecord>(collections.users);
+    if (!(await hasUniqueAccountEmailIndex(db)))
+      return errorResponse(503, "ACCOUNT_INDEX_UNAVAILABLE",
+        "Account setup is temporarily unavailable. Ask the workspace administrator to check the database email index.");
     const existingUser = await users.findOne({
       emailNormalized: tokenRecord.emailNormalized,
     });
@@ -197,7 +201,7 @@ export async function POST(request: NextRequest) {
             {
               _id: tokenRecord._id,
               tokenHash,
-              purpose: "manager_invite",
+              purpose: tokenRecord.purpose,
               usedAt: null,
               expiresAt: { $gt: new Date() },
             },
@@ -213,7 +217,7 @@ export async function POST(request: NextRequest) {
               _id: membership._id,
               weddingId: membership.weddingId,
               emailNormalized: tokenRecord.emailNormalized,
-              role: "manager",
+              role: membership.role,
               status: "invited",
               $or: [{ userId: null }, { userId: { $exists: false } }],
             },
@@ -234,10 +238,10 @@ export async function POST(request: NextRequest) {
             _id: new ObjectId(),
             weddingId: membership.weddingId,
             actorId: userId,
-            action: "manager.invitation_accepted",
+            action: "team.invitation_accepted",
             entityType: "membership",
             entityId: membership._id,
-            summary: { role: "manager" },
+            summary: { role: membership.role },
             createdAt: new Date(),
           },
           { session },

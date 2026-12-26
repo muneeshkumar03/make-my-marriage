@@ -116,13 +116,13 @@ export async function POST(
       "Enter a name and valid email address.",
     );
   }
-  const { displayName, email } = body as Record<string, unknown>;
+  const { displayName, email, role = "manager" } = body as Record<string, unknown>;
   if (
     typeof displayName !== "string" ||
     !displayName.trim() ||
     displayName.trim().length > 100 ||
     typeof email !== "string" ||
-    !isValidEmail(email.trim())
+    !isValidEmail(email.trim()) || (role !== "admin" && role !== "manager")
   ) {
     return errorResponse(
       400,
@@ -145,7 +145,7 @@ export async function POST(
     _id: new ObjectId(),
     weddingId: weddingObjectId,
     emailNormalized,
-    role: "manager",
+    role,
     status: "invited",
     invitedBy: access.context.user.id,
     activatedAt: null,
@@ -187,10 +187,10 @@ export async function POST(
             _id: new ObjectId(),
             weddingId: weddingObjectId,
             actorId: access.context.user.id,
-            action: "manager.invited",
+            action: "team.invited",
             entityType: "membership",
             entityId: membership._id,
-            summary: { role: "manager" },
+            summary: { role },
             createdAt: now,
           },
           { session },

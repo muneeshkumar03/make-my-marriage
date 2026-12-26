@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export function SignInForm() {
   const router = useRouter();
@@ -69,6 +70,7 @@ export function SignInForm() {
           value={password}
         />
       </label>
+      <Link className="auth-guest-link" href="/forgot-password">Forgot password?</Link>
       {error ? (
         <p className="auth-error" role="alert">
           {error}

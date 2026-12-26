@@ -1,6 +1,11 @@
 import { PageShell } from "@/components/page-shell";
 import { CoupleName } from "@/components/couple-name";
-export default function AlbumPage() {
+import { isDemoMode } from "@/infrastructure/config";
+import { getWorkspaceContext } from "@/modules/auth/server";
+
+export default async function AlbumPage() {
+  const context = isDemoMode() ? null : await getWorkspaceContext();
+  const wedding = context?.wedding;
   return (
     <PageShell
       eyebrow="Memories in the making"
@@ -27,9 +32,9 @@ export default function AlbumPage() {
             <strong
               style={{ fontFamily: "'Playfair Display',serif", fontSize: 24 }}
             >
-              <CoupleName />
+              {wedding ? <CoupleName name={wedding.name} /> : "Wedding album"}
             </strong>
-            <span>Wedding memories · December 2026</span>
+            <span>Wedding memories</span>
           </div>
           <p style={{ fontSize: 11 }}>
             Album link and QR sharing · Placeholder interaction

@@ -27,8 +27,8 @@ export default async function WorkspaceLayout({
     }
     if (!context) redirect("/sign-in");
   }
-  const weddingName = context?.wedding.name ?? "Uma & Muneesh";
-  const displayName = context?.user.displayName ?? "Uma";
+  const weddingName = context?.wedding.name ?? "Demo workspace";
+  const displayName = context?.user.displayName ?? "";
   const roleLabel = context?.membership.role === "admin" ? "Admin" : "Manager";
 
   return (
@@ -62,7 +62,7 @@ export default async function WorkspaceLayout({
               Visit help centre ↗
             </a>
           </div>
-          <div className="user-row">
+          {context ? <div className="user-row">
             <div className="avatar">
               {displayName.slice(0, 1).toUpperCase()}
             </div>
@@ -70,7 +70,7 @@ export default async function WorkspaceLayout({
               <strong>{displayName}</strong>
               <span>{context ? roleLabel : "Admin · Demo account"}</span>
             </div>
-          </div>
+          </div> : <Link className="top-link" href="/sign-in">Sign in</Link>}
         </div>
       </aside>
       <main className="main">
@@ -86,17 +86,17 @@ export default async function WorkspaceLayout({
           <div className="top-actions">
             <a
               className="top-link"
-              href={`/w/${context?.wedding.slug ?? "uma-muneesh"}`}
+              href={`/w/${context?.wedding.slug ?? "demo-wedding"}`}
             >
               ↗ View wedding site
             </a>
-            <span
+            {context ? <span
               className="avatar"
               style={{ width: 30, height: 30, fontSize: 11 }}
             >
               {displayName.slice(0, 1).toUpperCase()}
-            </span>
-            {context ? <SignOutButton /> : null}
+            </span> : null}
+            {context ? <SignOutButton /> : <Link className="sign-out-button" href="/sign-in">Sign in</Link>}
           </div>
         </header>
         {children}

@@ -14,6 +14,12 @@ export function SignOutButton() {
     try {
       const response = await fetch("/api/v1/auth/logout", { method: "POST" });
       if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        if (payload?.browserSignedOut === true) {
+          router.replace("/sign-in?logout=revocation-unavailable");
+          router.refresh();
+          return;
+        }
         setError("Sign-out is temporarily unavailable.");
         return;
       }

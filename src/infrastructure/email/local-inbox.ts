@@ -6,6 +6,7 @@ type CapturedEmail = {
   recipient: string;
   subject: string;
   invitationUrl: string;
+  linkLabel?: string;
   expiresAt: Date;
 };
 
@@ -38,7 +39,7 @@ export async function startLocalInbox() {
       if (message.expiresAt.getTime() <= now) messages.delete(key);
     }
     const items = [...messages.values()].reverse().map((message) =>
-      `<li><strong>${escapeHtml(message.subject)}</strong><p>To: ${escapeHtml(message.recipient)}</p><a rel="noreferrer" href="${escapeHtml(message.invitationUrl)}">Set up account</a></li>`,
+      `<li><strong>${escapeHtml(message.subject)}</strong><p>To: ${escapeHtml(message.recipient)}</p><a rel="noreferrer" href="${escapeHtml(message.invitationUrl)}">${escapeHtml(message.linkLabel || "Set up account")}</a></li>`,
     ).join("");
     response.writeHead(200, {
       "Content-Type": "text/html; charset=utf-8",
@@ -64,6 +65,7 @@ export function captureLocalInvitation(input: {
   recipient: string;
   subject: string;
   invitationUrl: string;
+  linkLabel?: string;
   expiresAt: Date;
 }) {
   if (!server) throw new Error("LOCAL_INBOX_NOT_RUNNING");

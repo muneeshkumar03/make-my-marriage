@@ -1,6 +1,6 @@
 # Codex Project Status
 
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 
 This file tracks major development milestones and the current state of the Make My Marriage project. Product requirements and architecture remain defined by the source documents in this folder and the repository guidance in `AGENTS.md`.
 
@@ -20,6 +20,7 @@ This file tracks major development milestones and the current state of the Make 
 - The current implementation passes `npm run typecheck` and `npm run build`.
 
 - Local development can capture Manager invitation emails in a loopback inbox. The worker stores links in memory, and real delivery still requires a verified Resend domain.
+- Password reset is available from sign-in in live mode. It uses short-lived one-use links, queued email delivery, and revokes existing sessions after a successful reset. Live email and MongoDB end-to-end verification remain pending.
 
 ## Milestones
 
@@ -37,12 +38,15 @@ This file tracks major development milestones and the current state of the Make 
 | 2026-11-29 | Household and guest management  | Replaced the sample guest list with wedding-scoped household/guest APIs and workspace UI for search, contact details, notes, add/edit, pagination, and soft deactivation. Admins deactivate households; Admins and Managers manage guest records. Invitations and RSVPs are not included. Live MongoDB workflows still need end-to-end verification. |
 | 2026-12-03 | Invitation interface design    | Adapted Stitch's desktop and mobile invitation references to the existing workspace shell. Refined the Admin team invitation screen with role, delivery, and member states; added a household/event invitation preview with a review step. Guest selections are temporary, email delivery is not triggered, and guest invitation/RSVP workflows remain unimplemented. |
 | 2026-12-25 | Local invitation inbox | Added opt-in local email capture for Manager setup links. Verified a queued invitation was captured and its token was valid. Inbox contents clear when the worker stops; real email delivery requires Resend configuration. |
+| 2026-12-26 | Admin registration | Added public registration with wedding setup, workspace scoped Admin creation and invitations for Admins or Managers. Updated the requirements in [registration-requirements.md](registration-requirements.md). Email ownership verification remains future work. |
+| 2026-12-26 | Password reset | Added the forgot-password and reset screens, rate-limited APIs, 30-minute hashed one-use tokens, encrypted email jobs, local inbox and Resend delivery, and session revocation on reset. Restart the worker to handle the new job kind. Live delivery remains dependent on provider configuration. |
+| 2026-12-26 | Account email uniqueness | Registration now rejects normalized duplicate emails and requires the full unique MongoDB email index; invitation acceptance also requires it. Added a read-only account audit. Existing duplicates require manual review before index creation. |
 
 ## Suggested next work
 
 Manager invitations can be captured in a development inbox on loopback. A verified sender domain is still required for real delivery. Event and household/guest workflows are implemented but still need live MongoDB verification. The main implementation areas still include:
 
-- Password reset/change, multi-session management, and shared-store authentication rate limiting before scaling.
+- Signed-in password change, multi-session management, and shared-store authentication rate limiting before scaling.
 - Event-specific household invitations, guest-link access, and household/event RSVPs.
 - Remaining durable job handlers for photo processing/deletion and wedding retention; Manager-invitation email work has bounded retries and idempotent provider keys.
 - Direct-to-R2 photo uploads, background validation/processing, and album lifecycle behavior.

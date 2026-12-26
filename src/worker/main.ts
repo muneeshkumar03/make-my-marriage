@@ -12,10 +12,10 @@ type Dependencies = {
   collections: typeof import("@/infrastructure/mongodb/collections").collections;
   invitationEncryptionConfigured: typeof import("@/modules/auth/invitation-seal").invitationEncryptionConfigured;
   emailDeliveryMode: typeof import("@/modules/email/provider").emailDeliveryMode;
-  claimNextManagerInvitationJob: typeof import("@/modules/jobs/repository").claimNextManagerInvitationJob;
-  markManagerInvitationCancelled: typeof import("./handlers/manager-invitation").markManagerInvitationCancelled;
-  markManagerInvitationFailed: typeof import("./handlers/manager-invitation").markManagerInvitationFailed;
+  claimNextAuthEmailJob: typeof import("@/modules/jobs/repository").claimNextAuthEmailJob;
+  markEmailJobStatus: typeof import("./handlers/email-job-status").markEmailJobStatus;
   sendManagerInvitation: typeof import("./handlers/manager-invitation").sendManagerInvitation;
+  sendPasswordReset: typeof import("./handlers/password-reset").sendPasswordReset;
 };
 let dependencies: Dependencies | undefined;
 
@@ -102,7 +102,7 @@ async function retryOrFail(job: JobRecord, error: unknown) {
       },
     },
   );
-  if (exhausted) await deps.markManagerInvitationFailed(job);
+  if (exhausted) await deps.markEmailJobStatus(job, "failed");
   console.warn(
     JSON.stringify({
       service: "worker",
@@ -124,9 +124,11 @@ async function retryOrFail(job: JobRecord, error: unknown) {
 async function processJob(job: JobRecord) {
   const deps = getDependencies();
   try {
-    const result = await deps.sendManagerInvitation(job);
+    const result = job.payload.kind === "password_reset"
+      ? await deps.sendPasswordReset(job)
+      : await deps.sendManagerInvitation(job);
     if (result === "cancelled") {
-      await deps.markManagerInvitationCancelled(job);
+      await deps.markEmailJobStatus(job, "cancelled");
     }
     await finishJob(job, result === "accepted" ? "completed" : "cancelled");
     console.info(
@@ -163,6 +165,8 @@ async function run() {
     emailProvider,
     jobs,
     handler,
+    resetHandler,
+    jobStatus,
   ] = await Promise.all([
     import("@/infrastructure/config"),
     import("@/infrastructure/mongodb/client"),
@@ -171,6 +175,8 @@ async function run() {
     import("@/modules/email/provider"),
     import("@/modules/jobs/repository"),
     import("./handlers/manager-invitation"),
+    import("./handlers/password-reset"),
+    import("./handlers/email-job-status"),
   ]);
   dependencies = {
     isDemoMode: config.isDemoMode,
@@ -180,10 +186,10 @@ async function run() {
     invitationEncryptionConfigured:
       invitationSeal.invitationEncryptionConfigured,
     emailDeliveryMode: emailProvider.emailDeliveryMode,
-    claimNextManagerInvitationJob: jobs.claimNextManagerInvitationJob,
-    markManagerInvitationCancelled: handler.markManagerInvitationCancelled,
-    markManagerInvitationFailed: handler.markManagerInvitationFailed,
+    claimNextAuthEmailJob: jobs.claimNextAuthEmailJob,
+    markEmailJobStatus: jobStatus.markEmailJobStatus,
     sendManagerInvitation: handler.sendManagerInvitation,
+    sendPasswordReset: resetHandler.sendPasswordReset,
   };
   const deps = getDependencies();
   if (!deps.isDemoMode() && deps.emailDeliveryMode() === "local") {
@@ -203,14 +209,14 @@ async function run() {
       if (!invitationDeliveryConfigured()) {
         if (!warnedUnavailable) {
           console.warn(
-            "Manager invitation email is not configured; the worker will leave queued jobs untouched.",
+            "Authentication email is not configured; the worker will leave queued jobs untouched.",
           );
           warnedUnavailable = true;
         }
       } else {
         try {
           mongoUsed = true;
-          const job = await deps.claimNextManagerInvitationJob(workerId);
+          const job = await deps.claimNextAuthEmailJob(workerId);
           if (job) {
             warnedUnavailable = false;
             await processJob(job);

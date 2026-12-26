@@ -89,7 +89,10 @@ export async function PATCH(
           {
             _id: membershipObjectId,
             weddingId: weddingObjectId,
-            role: "manager",
+            $or: [
+              { role: "manager" },
+              { role: "admin", userId: null, status: { $in: ["invited", "revoked"] } },
+            ],
           },
           { session },
         );
@@ -103,7 +106,7 @@ export async function PATCH(
           {
             _id: membershipObjectId,
             weddingId: weddingObjectId,
-            role: "manager",
+            role: membership.role,
           },
           {
             $set: {
@@ -123,7 +126,7 @@ export async function PATCH(
             .updateMany(
               {
                 membershipId: membershipObjectId,
-                purpose: "manager_invite",
+                purpose: { $in: ["manager_invite", "admin_invite"] },
                 usedAt: null,
               },
               { $set: { usedAt: now } },
@@ -141,7 +144,7 @@ export async function PATCH(
                 : "manager.reactivated",
             entityType: "membership",
             entityId: membershipObjectId,
-            summary: { role: "manager" },
+            summary: { role: membership.role },
             createdAt: now,
           },
           { session },

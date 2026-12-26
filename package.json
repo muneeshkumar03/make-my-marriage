@@ -9,7 +9,8 @@
     "worker": "tsx src/worker/main.ts",
     "db:indexes": "tsx scripts/ensure-indexes.ts",
     "bootstrap:admin": "tsx scripts/bootstrap-admin.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:audit-accounts": "tsx scripts/audit-account-emails.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.840.0",

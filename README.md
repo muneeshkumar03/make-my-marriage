@@ -19,7 +19,7 @@ To run the worker shell separately:
 npm run worker
 ```
 
-The demo worker logs its mode and waits for shutdown signals without claiming jobs. In live mode, the worker currently handles only queued Manager-invitation email jobs when MongoDB, Resend, and the token-encryption key are configured. Other job types remain untouched until their handlers are implemented.
+The demo worker logs its mode and waits for shutdown signals without claiming jobs. In live mode, the worker handles queued Admin/Manager invitation and password-reset emails when the email mode and token-encryption key are configured. Other job types remain untouched until their handlers are implemented.
 
 ## Project map
 
@@ -35,9 +35,21 @@ The main MongoDB collection names and a first-pass index initializer match the d
 
 - **Working locally:** Next.js pages, responsive workspace and public wedding website shells, sample content, health endpoint, Admin/Manager email-password sign-in and sign-out, database-backed revocable sessions, workspace membership checks, Manager invitation setup workflows, persisted wedding event create/read/update/cancel, household and named-guest management, public display of published events, and password/token primitives using Node.js `crypto`.
 - **Boundaries only:** Guest-link access interfaces; Cloudflare R2 client creation; photo and retention job handling.
-- **Not implemented:** Password reset/change, multi-session management, guest invitation token exchange and RSVP persistence, event invitations, persisted wedding settings and expenses, R2 presigning or image transformations, and email templates/delivery beyond Manager invitations. Login and invitation rate limits are process-local and need a shared store before horizontal scaling. Demo mode continues to show sample events and guest records and does not persist changes.
+- **Not implemented:** Signed-in password change, multi-session management, guest invitation token exchange and RSVP persistence, event invitations, persisted wedding settings and expenses, R2 presigning or image transformations, and additional email templates. Login and reset rate limits are process-local and need a shared store before horizontal scaling. Demo mode continues to show sample events and guest records and does not persist changes.
+
+### Forgot password
+
+On the sign-in page, select **Forgot password?** and enter the account email. The response is the same for known and unknown accounts. An active account receives a one-use link that expires after 30 minutes. Setting a new password (at least 12 characters) revokes all existing sessions.
+
+Use live MongoDB mode and the same email and encryption configuration as invitations. Restart both `npm run dev` and `npm run worker` after updating code or environment settings. For local testing, use `EMAIL_DELIVERY_MODE=local` and open [the local inbox](http://127.0.0.1:8025). For real delivery, configure Resend and an authorized sender. Resend's `onboarding@resend.dev` is limited to the account owner's address until a sender domain is verified. No email is sent in demo mode.
 
 ### First Admin setup
+
+Visitors can also create an Admin account and a new wedding workspace at
+[/register](/register) when live mode and MongoDB are configured. Admins can
+invite additional Admins and Managers from Settings. See
+[registration requirements](docs/registration-requirements.md) for the updated
+access rules and remaining verification work.
 
 Local development defaults to demo mode, where `/workspace` is available with sample data and sign-in is intentionally disabled. To use database-backed sign-in, configure `MONGODB_URI` in `.env.local`, set `DEMO_MODE=false`, review the target database, then run:
 
@@ -47,6 +59,13 @@ npm run bootstrap:admin
 ```
 
 The interactive bootstrap runs only against an empty account/workspace database. It creates the initial wedding workspace and two Admin accounts; password input is hidden. It does not create public registration. After setup, open `/sign-in`. Never add real passwords or provider credentials to `.env.example` or source control.
+
+Registration requires the unique index on normalized account emails. If duplicate
+accounts may already exist, first review the read-only audit with
+`npm run db:audit-accounts`. Reconcile any reported accounts and their workspace
+memberships manually before running `npm run db:indexes` against the reviewed
+database. Neither command deletes or merges accounts. Restart the web app after
+updating the code.
 
 Login and invitation throttling are process-local in this first pass. Use a shared rate-limit store before scaling the web app to multiple instances.
 

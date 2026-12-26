@@ -41,8 +41,9 @@ export async function POST(request: NextRequest) {
         {
           error: {
             code: "AUTH_UNAVAILABLE",
-            message: "Sign-out is temporarily unavailable.",
+            message: "This browser was signed out, but the server session could not be revoked.",
           },
+          browserSignedOut: true,
         },
         { status: 503 },
       ),
