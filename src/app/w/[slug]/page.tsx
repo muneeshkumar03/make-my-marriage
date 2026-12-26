@@ -142,13 +142,13 @@ export default async function WeddingSite({
         <Link
           href={`/w/${slug}`}
           className="wedding-wordmark"
-          aria-label="Gather wedding home"
+          aria-label="TheGather wedding home"
         >
           <span className="wedding-logo-mark" aria-hidden="true">
             g
           </span>
           <span>
-            <strong>gather</strong>
+            <strong>TheGather</strong>
             <small>THE WEDDING OF {publicCoupleName.toUpperCase()}</small>
           </span>
         </Link>
@@ -396,7 +396,7 @@ export default async function WeddingSite({
             g
           </span>
           <span>
-            <strong>gather</strong>
+            <strong>TheGather</strong>
             <small>MADE FOR THE MOMENTS THAT BRING US TOGETHER</small>
           </span>
         </Link>

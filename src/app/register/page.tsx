@@ -8,7 +8,7 @@ export default function RegisterPage() {
   return (
     <main className="auth-shell">
       <section className="auth-card onboarding-card">
-        <Link href="/welcome" className="auth-brand"><span className="brand-mark">g</span><span className="brand-name">gather</span></Link>
+        <Link href="/welcome" className="auth-brand"><span className="brand-mark">g</span><span className="brand-name">TheGather</span></Link>
         {isDemoMode() ? <p className="auth-error">Registration requires a live database configuration.</p> : <RegistrationForm />}
         <Link href="/sign-in" className="auth-guest-link">Already have an account? Sign in</Link>
       </section>

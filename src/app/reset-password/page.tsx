@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage() {
   return <main className="auth-shell"><section className="auth-card" aria-labelledby="reset-title">
-    <Link href="/" className="auth-brand"><span className="brand-mark">g</span><span className="brand-name">gather</span></Link>
+    <Link href="/" className="auth-brand"><span className="brand-mark">g</span><span className="brand-name">TheGather</span></Link>
     <div className="section-overline">YOUR WEDDING WORKSPACE</div>
     <h1 id="reset-title">Set a new password</h1>
     <p className="auth-intro">Choose a password with at least 12 characters. Your existing sessions will be signed out.</p>

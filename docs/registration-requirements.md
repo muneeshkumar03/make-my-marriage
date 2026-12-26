@@ -30,4 +30,4 @@ product documents. The original PDFs remain the source for other requirements.
 The migrated Indian Wedding Coordination Platform project in Google Stitch
 contains Welcome, Create Admin Account, Set Up Your Wedding, Invite Your Team,
 Invitation Acceptance and Team Management screens for desktop and mobile.
-The app uses the Gather visual palette and responsive forms from this direction.
+The app uses the TheGather visual palette and responsive forms from this direction.

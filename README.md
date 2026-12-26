@@ -1,4 +1,4 @@
-# Gather · wedding planning foundation
+# TheGather · wedding planning foundation
 
 A modular Next.js foundation for the wedding planning platform described in the repository PDFs. It includes a responsive Admin/Manager workspace shell, sample pages for the planning areas, public wedding/invitation/album page shells, and server-side integration boundaries.
 
@@ -91,4 +91,4 @@ Admins and Managers can create and search households, record private contact det
 
 Copy `.env.example` to `.env.local` if you want to configure local services. Keep all provider keys server-side; do not add them to `NEXT_PUBLIC_*` variables. The example contains placeholders only. `render.yaml` defaults both services to demo mode; configure private Render environment values before using real services.
 
-The product documents conflict on auth library use: the architecture proposal says Better Auth, while the database/API documents say application-managed auth without a third-party auth library. The project instruction resolves this scaffold in favor of application-owned auth. The PRD leaves several release behaviors open; those flows remain unimplemented. The public wedding website follows the connected Stitch guest-site design direction, adapted to the selected Gather brand. It uses demo wedding content; invitation lookup, RSVPs, and photo uploads are not connected to live workflows.
+The product documents conflict on auth library use: the architecture proposal says Better Auth, while the database/API documents say application-managed auth without a third-party auth library. The project instruction resolves this scaffold in favor of application-owned auth. The PRD leaves several release behaviors open; those flows remain unimplemented. The public wedding website follows the connected Stitch guest-site design direction, adapted to the selected TheGather brand. It uses demo wedding content; invitation lookup, RSVPs, and photo uploads are not connected to live workflows.

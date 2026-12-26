@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./styles.css";
 
 export const metadata: Metadata = {
-  title: "Gather | Wedding planning",
+  title: "TheGather | Wedding planning",
   description:
     "A thoughtful shared space for wedding planning and celebration.",
 };

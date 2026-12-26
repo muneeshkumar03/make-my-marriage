@@ -42,7 +42,7 @@ export async function sendPasswordReset(job: JobRecord) {
   let providerMessageId: string;
   if (mode === "local") {
     providerMessageId = captureLocalInvitation({
-      key: delivery.deliveryKey, recipient: delivery.recipientEmail, subject: "Reset your Gather password",
+      key: delivery.deliveryKey, recipient: delivery.recipientEmail, subject: "Reset your TheGather password",
       invitationUrl: resetUrl, expiresAt: record.expiresAt, linkLabel: "Reset password",
     });
   } else if (mode === "resend") {
@@ -52,9 +52,9 @@ export async function sendPasswordReset(job: JobRecord) {
     if (provider.mode !== "live") throw new Error("EMAIL_PROVIDER_UNAVAILABLE");
     const safeUrl = resetUrl.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const result = await provider.client.emails.send({
-      from, to: delivery.recipientEmail, subject: "Reset your Gather password",
-      text: `A password reset was requested for your Gather account. Use this one-time link within 30 minutes: ${resetUrl}\n\nIf you did not request this, you can ignore this email.`,
-      html: `<p>A password reset was requested for your Gather account.</p><p><a href="${safeUrl}">Reset password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`,
+      from, to: delivery.recipientEmail, subject: "Reset your TheGather password",
+      text: `A password reset was requested for your TheGather account. Use this one-time link within 30 minutes: ${resetUrl}\n\nIf you did not request this, you can ignore this email.`,
+      html: `<p>A password reset was requested for your TheGather account.</p><p><a href="${safeUrl}">Reset password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>`,
     }, { idempotencyKey: delivery.deliveryKey });
     if (result.error) throw Object.assign(new Error("EMAIL_PROVIDER_REJECTED"), { failureCode: "resend_rejected" });
     if (!result.data?.id) throw new Error("EMAIL_PROVIDER_MISSING_MESSAGE_ID");

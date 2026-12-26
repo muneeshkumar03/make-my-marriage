@@ -36,7 +36,7 @@ export default async function WorkspaceLayout({
       <aside className="sidebar">
         <Link href="/workspace" className="brand">
           <span className="brand-mark">g</span>
-          <span className="brand-name">gather</span>
+          <span className="brand-name">TheGather</span>
         </Link>
         <div className="wedding-switch">
           <div className="eyebrow">Your wedding</div>
@@ -76,7 +76,7 @@ export default async function WorkspaceLayout({
       <main className="main">
         <header className="topbar">
           <div className="mobile-brand">
-            <span className="brand-mark">g</span> gather
+            <span className="brand-mark">g</span> TheGather
           </div>
           <div className="crumb">
             <strong style={{ color: "#363934" }}>

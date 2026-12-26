@@ -6,7 +6,7 @@ export default async function InvitationPage() {
       <nav className="guest-nav">
         <span className="brand">
           <span className="brand-mark">g</span>
-          <span className="brand-name">gather</span>
+          <span className="brand-name">TheGather</span>
         </span>
         <span className="badge">Private invitation</span>
       </nav>

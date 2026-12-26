@@ -14,7 +14,7 @@ export default async function SignInPage({
       <section className="auth-card" aria-labelledby="sign-in-title">
         <Link href="/" className="auth-brand">
           <span className="brand-mark">g</span>
-          <span className="brand-name">gather</span>
+          <span className="brand-name">TheGather</span>
         </Link>
         <div className="section-overline">YOUR WEDDING WORKSPACE</div>
         <h1 id="sign-in-title">Welcome back</h1>

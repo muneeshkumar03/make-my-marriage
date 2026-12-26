@@ -6,7 +6,7 @@ export default function AlbumPage() {
       <nav className="guest-nav">
         <span className="brand">
           <span className="brand-mark">g</span>
-          <span className="brand-name">gather</span>
+          <span className="brand-name">TheGather</span>
         </span>
         <span className="badge">Shared wedding album</span>
       </nav>
