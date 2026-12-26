@@ -11,6 +11,7 @@ export type EmailDeliveryRecord = {
   recipientName?: string | null;
   template: string;
   providerMessageId: string | null;
+  deliveryProvider?: "local" | "resend";
   status: EmailDeliveryStatus;
   attempts: number;
   failureCode: string | null;

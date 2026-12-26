@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import {
+  HouseholdInvitationDesigner,
+  type InvitationEventOption,
+} from "@/components/household-invitation-designer";
 
 type GuestView = {
   _id: string;
@@ -87,12 +91,14 @@ export function HouseholdManagerPanel({
   demoMode,
   initialHouseholds,
   initialCursor,
+  events,
 }: {
   weddingId: string;
   role: "admin" | "manager" | null;
   demoMode: boolean;
   initialHouseholds: HouseholdView[];
   initialCursor: string | null;
+  events: InvitationEventOption[];
 }) {
   const router = useRouter();
   const [households, setHouseholds] = useState(initialHouseholds);
@@ -107,6 +113,7 @@ export function HouseholdManagerPanel({
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [showInvitationDesigner, setShowInvitationDesigner] = useState(false);
   const requestVersion = useRef(0);
   const canManage = !demoMode && Boolean(role);
 
@@ -317,6 +324,18 @@ export function HouseholdManagerPanel({
 
   const visibleGuestCount = households.reduce((count, household) => count + household.guests.length, 0);
 
+  if (showInvitationDesigner) {
+    return (
+      <div className="household-manager">
+        <HouseholdInvitationDesigner
+          households={households}
+          events={events}
+          onBack={() => setShowInvitationDesigner(false)}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="household-manager">
       <div className="household-summary-grid" aria-label="Household summary">
@@ -346,6 +365,9 @@ export function HouseholdManagerPanel({
           <span aria-hidden="true">⌕</span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search households, guests, email, phone" />
         </label>
+        <button className="button secondary" type="button" onClick={() => setShowInvitationDesigner(true)}>
+          Invite households
+        </button>
         <button className="button" type="button" onClick={openCreate} disabled={!canManage || busy}>＋ Add household</button>
       </div>
       <div className="household-filters" role="group" aria-label="Filter households">

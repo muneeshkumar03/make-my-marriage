@@ -9,7 +9,15 @@ export async function getMongoClient(): Promise<MongoClient> {
     throw new Error(
       "MongoDB is not configured. Set MONGODB_URI to enable persistence.",
     );
-  if (!clientPromise) clientPromise = new MongoClient(uri).connect();
+  if (!clientPromise) {
+    const client = new MongoClient(uri);
+    clientPromise = client.connect().catch(async (error: unknown) => {
+      // A failed connection must not poison subsequent requests.
+      clientPromise = undefined;
+      await client.close().catch(() => {});
+      throw error;
+    });
+  }
   return clientPromise;
 }
 

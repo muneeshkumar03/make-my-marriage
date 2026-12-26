@@ -1,11 +1,20 @@
 import { ObjectId } from "mongodb";
 import { HouseholdManagerPanel } from "@/components/household-manager-panel";
+import type { InvitationEventOption } from "@/components/household-invitation-designer";
 import { PageShell } from "@/components/page-shell";
 import { isDemoMode } from "@/infrastructure/config";
 import { getWorkspaceContext } from "@/modules/auth/server";
+import { listWeddingEvents } from "@/modules/events/repository";
 import { listHouseholds } from "@/modules/guests/repository";
 import { serializeHousehold } from "@/modules/guests/serialization";
 import type { GuestRecord, HouseholdRecord } from "@/modules/guests/types";
+
+const demoInvitationEvents: InvitationEventOption[] = [
+  { id: "demo-mehendi", name: "Mehendi & welcome lunch", startAt: "2026-11-28T11:00:00+05:30", timeZone: "Asia/Kolkata", venueName: "The Garden Courtyard" },
+  { id: "demo-sangeet", name: "Sangeet evening", startAt: "2026-12-05T19:00:00+05:30", timeZone: "Asia/Kolkata", venueName: "The Glasshouse" },
+  { id: "demo-ceremony", name: "Wedding ceremony", startAt: "2026-12-12T16:30:00+05:30", timeZone: "Asia/Kolkata", venueName: "Anand Bagh" },
+  { id: "demo-reception", name: "Reception dinner", startAt: "2026-12-13T19:00:00+05:30", timeZone: "Asia/Kolkata", venueName: "The Oberoi" },
+];
 
 function makeDemoHouseholds() {
   const weddingId = new ObjectId("68f510000000000000000002");
@@ -73,15 +82,31 @@ export default async function GuestsPage() {
   const demoMode = isDemoMode();
   const context = demoMode ? null : await getWorkspaceContext();
   let households = demoMode ? makeDemoHouseholds() : [];
+  let events = demoMode ? demoInvitationEvents : [];
   let nextCursor: string | null = null;
   let loadError = false;
   if (context && !demoMode) {
-    try {
-      const result = await listHouseholds(new ObjectId(context.wedding.id));
-      households = result.households.map(serializeHousehold);
-      nextCursor = result.nextCursor;
-    } catch {
+    const weddingId = new ObjectId(context.wedding.id);
+    const [householdResult, eventResult] = await Promise.allSettled([
+      listHouseholds(weddingId),
+      listWeddingEvents(weddingId),
+    ]);
+    if (householdResult.status === "fulfilled") {
+      households = householdResult.value.households.map(serializeHousehold);
+      nextCursor = householdResult.value.nextCursor;
+    } else {
       loadError = true;
+    }
+    if (eventResult.status === "fulfilled") {
+      events = eventResult.value
+        .filter((event) => event.status === "published")
+        .map((event) => ({
+          id: event._id.toHexString(),
+          name: event.name,
+          startAt: event.startAt.toISOString(),
+          timeZone: event.timeZone,
+          venueName: event.venue?.name ?? null,
+        }));
     }
   }
 
@@ -102,6 +127,7 @@ export default async function GuestsPage() {
         demoMode={demoMode}
         initialHouseholds={households}
         initialCursor={nextCursor}
+        events={events}
       />
     </PageShell>
   );

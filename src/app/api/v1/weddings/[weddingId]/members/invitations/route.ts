@@ -10,7 +10,7 @@ import { queueManagerInvitation } from "@/modules/auth/manager-invitations";
 import { requestHasSameOrigin } from "@/modules/auth/csrf";
 import type { MembershipRecord } from "@/modules/auth/types";
 import type { WeddingRecord } from "@/modules/weddings/types";
-import { liveEmailConfigurationIsPresent } from "@/modules/email/provider";
+import { emailDeliveryMode } from "@/modules/email/provider";
 import {
   managerInviteIsRateLimited,
   recordManagerInviteAttempt,
@@ -130,7 +130,7 @@ export async function POST(
       "Enter a name and valid email address.",
     );
   }
-  if (!invitationEncryptionConfigured() || !liveEmailConfigurationIsPresent()) {
+  if (!invitationEncryptionConfigured() || emailDeliveryMode() === "unavailable") {
     return errorResponse(
       503,
       "INVITATION_DELIVERY_UNAVAILABLE",

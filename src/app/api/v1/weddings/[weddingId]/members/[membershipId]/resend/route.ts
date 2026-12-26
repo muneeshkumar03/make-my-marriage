@@ -10,7 +10,7 @@ import { requestHasSameOrigin } from "@/modules/auth/csrf";
 import type { AuthTokenRecord, MembershipRecord } from "@/modules/auth/types";
 import type { EmailDeliveryRecord } from "@/modules/email/types";
 import type { WeddingRecord } from "@/modules/weddings/types";
-import { liveEmailConfigurationIsPresent } from "@/modules/email/provider";
+import { emailDeliveryMode } from "@/modules/email/provider";
 import {
   managerInviteIsRateLimited,
   recordManagerInviteAttempt,
@@ -63,7 +63,7 @@ export async function POST(
     );
   }
   recordManagerInviteAttempt(access.context.user.id, clientIp);
-  if (!invitationEncryptionConfigured() || !liveEmailConfigurationIsPresent()) {
+  if (!invitationEncryptionConfigured() || emailDeliveryMode() === "unavailable") {
     return response(
       503,
       "INVITATION_DELIVERY_UNAVAILABLE",

@@ -9,6 +9,7 @@ type Member = {
   role: "admin" | "manager";
   status: "invited" | "active" | "revoked";
   createdAt: string;
+  emailProvider: "local" | "resend" | null;
   emailStatus:
     | "queued"
     | "accepted"
@@ -25,10 +26,14 @@ export function ManagerMembersPanel({
   weddingId,
   role,
   demoMode,
+  deliveryConfigured,
+  localInbox,
 }: {
   weddingId: string;
   role: "admin" | "manager" | null;
   demoMode: boolean;
+  deliveryConfigured: boolean;
+  localInbox: boolean;
 }) {
   const [members, setMembers] = useState<Member[]>([]);
   const [displayName, setDisplayName] = useState("");
@@ -37,6 +42,7 @@ export function ManagerMembersPanel({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const canInvite = !demoMode && role === "admin" && deliveryConfigured;
 
   const loadMembers = useCallback(async () => {
     if (demoMode || role !== "admin" || !weddingId) return;
@@ -144,15 +150,7 @@ export function ManagerMembersPanel({
     }
   }
 
-  if (demoMode) {
-    return (
-      <div className="manager-demo-note">
-        Manager invitations are unavailable in demo mode. The form becomes
-        active when database-backed sign-in is configured.
-      </div>
-    );
-  }
-  if (role !== "admin") {
+  if (!demoMode && role !== "admin") {
     return (
       <p className="manager-access-note">
         Only an Admin can invite or manage Managers.
@@ -162,6 +160,35 @@ export function ManagerMembersPanel({
 
   return (
     <div className="manager-members-panel">
+      {localInbox && !demoMode ? (
+        <div className="manager-delivery-note" role="note">
+          <strong>Local email testing</strong>
+          <span>Run the worker and open the <a href="http://127.0.0.1:8025" target="_blank" rel="noreferrer">local inbox</a> to view setup links. Emails stay on this computer.</span>
+        </div>
+      ) : null}
+      <div className="manager-invite-intro">
+        <div className="manager-invite-title-row">
+          <h3>Invite a Manager</h3>
+          <span className="manager-role-badge">Role: Manager</span>
+        </div>
+        <p>
+          Managers can help plan the wedding and manage guests and events. Admins
+          keep control of workspace access and wedding details.
+        </p>
+      </div>
+
+      {demoMode ? (
+        <div className="manager-delivery-note" role="note">
+          <strong>Demo workspace</strong>
+          <span>Manager invitations are unavailable in demo mode. No invitation will be created or sent.</span>
+        </div>
+      ) : !deliveryConfigured ? (
+        <div className="manager-delivery-note" role="alert">
+          <strong>Email delivery is not configured</strong>
+          <span>Set the stable token-encryption key, Resend API key, sender address, and app URL. Verify the sender domain and run the email worker before inviting Managers.</span>
+        </div>
+      ) : null}
+
       <form className="manager-invite-form" onSubmit={invite}>
         <label className="auth-field">
           <span>Family member’s name</span>
@@ -170,7 +197,9 @@ export function ManagerMembersPanel({
             maxLength={100}
             onChange={(event) => setDisplayName(event.target.value)}
             required
+            disabled={!canInvite || submitting}
             value={displayName}
+            placeholder="e.g. Ananya Iyer"
           />
         </label>
         <label className="auth-field">
@@ -182,13 +211,22 @@ export function ManagerMembersPanel({
             onChange={(event) => setEmail(event.target.value)}
             required
             type="email"
+            disabled={!canInvite || submitting}
             value={email}
+            placeholder="family@example.com"
           />
         </label>
-        <button className="button" disabled={submitting} type="submit">
+        <button className="button" disabled={!canInvite || submitting} type="submit">
           {submitting ? "Queuing invitation…" : "Invite as Manager"}
         </button>
       </form>
+
+      {!demoMode && deliveryConfigured ? (
+        <p className="manager-delivery-caption">
+          Submitting creates the Manager invitation and queues its setup email. A
+          running worker is required to deliver it.
+        </p>
+      ) : null}
 
       {error ? (
         <p className="auth-error" role="alert">
@@ -203,20 +241,28 @@ export function ManagerMembersPanel({
 
       <div className="manager-list-heading">
         <h3>Workspace members</h3>
-        {loading ? (
+        {demoMode ? (
+          <span>Live member list unavailable in demo</span>
+        ) : loading ? (
           <span>Loading…</span>
         ) : (
           <span>{members.length} members</span>
         )}
       </div>
-      {loading ? null : members.length ? (
+      {demoMode ? (
+        <p className="manager-empty-state">
+          Connect the live workspace to view and manage its Admins and Managers.
+        </p>
+      ) : loading ? (
+        <div className="manager-loading-state" role="status">Loading workspace members…</div>
+      ) : members.length ? (
         <ul className="manager-member-list">
           {members.map((member) => (
             <li key={member.id}>
               <div className="manager-member-info">
                 <strong>{member.displayName ?? member.email}</strong>
                 {member.displayName ? <span>{member.email}</span> : null}
-                <span>
+                <span className={`manager-status-pill is-${member.status}`}>
                   {member.role === "admin"
                     ? "Admin"
                     : member.status === "invited"
@@ -227,7 +273,7 @@ export function ManagerMembersPanel({
                 </span>
                 {member.role === "manager" && member.status === "invited" ? (
                   <span className="manager-email-state">
-                    Email: {member.emailStatus ?? "not queued"}
+                    Email: {member.emailProvider === "local" && member.emailStatus === "accepted" ? "captured locally" : (member.emailStatus ?? "not queued")}
                   </span>
                 ) : null}
               </div>
@@ -238,6 +284,7 @@ export function ManagerMembersPanel({
                     <button
                       className="text-button"
                       onClick={() => void memberAction(member, "resend")}
+                      disabled={!deliveryConfigured}
                       type="button"
                     >
                       Resend invite
@@ -266,8 +313,8 @@ export function ManagerMembersPanel({
           ))}
         </ul>
       ) : (
-        <p className="manager-access-note">
-          No members were found for this workspace.
+        <p className="manager-empty-state">
+          No other team members yet. Add a trusted family member above to share the planning.
         </p>
       )}
     </div>

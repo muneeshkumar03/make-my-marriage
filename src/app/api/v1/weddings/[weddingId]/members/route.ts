@@ -98,6 +98,9 @@ export async function GET(
           role: membership.role,
           status: membership.status,
           createdAt: membership.createdAt.toISOString(),
+          emailProvider: membership.role === "manager"
+            ? (deliveryByEmail.get(membership.emailNormalized)?.deliveryProvider ?? null)
+            : null,
           emailStatus:
             membership.role === "manager"
               ? (deliveryByEmail.get(membership.emailNormalized)?.status ??

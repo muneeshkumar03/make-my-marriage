@@ -8,7 +8,11 @@ import {
 import { hashToken } from "@/modules/auth/credentials";
 import type { AuthTokenRecord, MembershipRecord } from "@/modules/auth/types";
 import type { EmailDeliveryRecord } from "@/modules/email/types";
-import { getEmailProvider } from "@/modules/email/provider";
+import {
+  emailDeliveryMode,
+  getEmailProvider,
+} from "@/modules/email/provider";
+import { captureLocalInvitation } from "@/infrastructure/email/local-inbox";
 import type { JobRecord } from "@/modules/jobs/types";
 import type { WeddingRecord } from "@/modules/weddings/types";
 
@@ -106,8 +110,6 @@ export async function sendManagerInvitation(job: JobRecord) {
     });
   if (!membership || !wedding) return "cancelled" as const;
 
-  const from = process.env.EMAIL_FROM;
-  if (!from || /[\r\n]/.test(from)) throw new Error("EMAIL_FROM_INVALID");
   const baseUrl = new URL(process.env.APP_BASE_URL || "http://localhost:3000");
   if (process.env.NODE_ENV === "production" && baseUrl.protocol !== "https:") {
     throw new Error("APP_BASE_URL_INVALID");
@@ -117,21 +119,52 @@ export async function sendManagerInvitation(job: JobRecord) {
   const safeName = escapeHtml(recipientName);
   const safeWedding = escapeHtml(wedding.name);
   const safeUrl = escapeHtml(invitationUrl);
-  const provider = getEmailProvider();
-  if (provider.mode !== "live") throw new Error("EMAIL_PROVIDER_UNAVAILABLE");
-
-  const result = await provider.client.emails.send(
-    {
-      from,
-      to: delivery.recipientEmail,
+  const mode = emailDeliveryMode();
+  let providerMessageId: string;
+  if (mode === "local") {
+    providerMessageId = captureLocalInvitation({
+      key: delivery.deliveryKey,
+      recipient: delivery.recipientEmail,
       subject: `You're invited to plan ${wedding.name}`,
-      text: `Hello ${recipientName},\n\nYou have been invited to join ${wedding.name} as a Manager. Set up your account using this one-time link: ${invitationUrl}\n\nThe link expires in seven days.`,
-      html: `<p>Hello ${safeName},</p><p>You have been invited to join <strong>${safeWedding}</strong> as a Manager.</p><p><a href="${safeUrl}">Set up your account</a></p><p>This one-time link expires in seven days.</p>`,
-    },
-    { idempotencyKey: delivery.deliveryKey },
-  );
-  if (result.error || !result.data?.id)
-    throw new Error("EMAIL_PROVIDER_REJECTED");
+      invitationUrl,
+      expiresAt: authToken.expiresAt,
+    });
+  } else if (mode === "resend") {
+    const from = process.env.EMAIL_FROM;
+    if (!from || /[\r\n]/.test(from)) throw new Error("EMAIL_FROM_INVALID");
+    const provider = getEmailProvider();
+    if (provider.mode !== "live") throw new Error("EMAIL_PROVIDER_UNAVAILABLE");
+    const result = await provider.client.emails.send(
+      {
+        from,
+        to: delivery.recipientEmail,
+        subject: `You're invited to plan ${wedding.name}`,
+        text: `Hello ${recipientName},\n\nYou have been invited to join ${wedding.name} as a Manager. Set up your account using this one-time link: ${invitationUrl}\n\nThe link expires in seven days.`,
+        html: `<p>Hello ${safeName},</p><p>You have been invited to join <strong>${safeWedding}</strong> as a Manager.</p><p><a href="${safeUrl}">Set up your account</a></p><p>This one-time link expires in seven days.</p>`,
+      },
+      { idempotencyKey: delivery.deliveryKey },
+    );
+    if (result.error) {
+      const providerCode = result.error.name;
+      const senderDomainUnverified =
+        providerCode === "invalid_from_address" ||
+        /domain.{0,80}(not verified|verify)/i.test(result.error.message);
+      const failureCode = senderDomainUnverified
+        ? "sender_domain_unverified"
+        : `resend_${providerCode}`;
+      throw Object.assign(new Error("EMAIL_PROVIDER_REJECTED"), {
+        failureCode,
+      });
+    }
+    if (!result.data?.id) {
+      throw Object.assign(new Error("EMAIL_PROVIDER_MISSING_MESSAGE_ID"), {
+        failureCode: "resend_missing_message_id",
+      });
+    }
+    providerMessageId = result.data.id;
+  } else {
+    throw new Error("EMAIL_PROVIDER_UNAVAILABLE");
+  }
 
   const now = new Date();
   await db
@@ -141,7 +174,8 @@ export async function sendManagerInvitation(job: JobRecord) {
       {
         $set: {
           status: "accepted",
-          providerMessageId: result.data.id,
+          providerMessageId,
+          deliveryProvider: mode,
           attempts: job.attempts,
           failureCode: null,
           acceptedAt: now,

@@ -1,6 +1,6 @@
 # Codex Project Status
 
-Last updated: 2026-11-29
+Last updated: 2026-12-25
 
 This file tracks major development milestones and the current state of the Make My Marriage project. Product requirements and architecture remain defined by the source documents in this folder and the repository guidance in `AGENTS.md`.
 
@@ -11,13 +11,15 @@ This file tracks major development milestones and the current state of the Make 
 - The wedding-specific public site at `/w/[slug]` now follows the new Stitch guest-site direction, including a hero, invitation entry point, story, itinerary, travel notes, album preview, and FAQ. It remains a static demo using sample wedding details.
 - Dashboard metrics, RSVP summary, team, expenses, and album preview remain demo content. They are not backed by production workflows or persisted application data.
 - Wedding events now have persisted Admin/Manager create, read, and update workflows using the configured MongoDB database. Event writes enforce the wedding's IANA time zone; Admin cancellation retains the record. Draft events stay private; published events appear in the public itinerary. The dashboard schedule reads from the same wedding-scoped collection in live mode. Demo mode continues to use labeled sample events.
-- Household and named-guest records now have wedding-scoped Admin/Manager search, create, read, update, and deactivation workflows. Contact fields stay behind authenticated workspace APIs; deactivation preserves record history. Event-specific invitations and RSVP workflows remain separate and unimplemented.
+- Household and named-guest records now have wedding-scoped Admin/Manager search, create, read, update, and deactivation workflows. Contact fields stay behind authenticated workspace APIs; deactivation preserves record history. The Stitch-based household invitation screen is a temporary UI preview only: event selections are not saved and cannot be sent. Event-specific invitations and RSVP workflows remain unimplemented.
 - Local development defaults to clearly labeled demo mode. Provider boundaries exist for MongoDB, Cloudflare R2, Resend, and durable jobs; live services are not provisioned or connected by this work.
 - Admin/Manager email-password sign-in and sign-out use database-backed revocable sessions. Workspace pages check the active user, membership, and wedding lifecycle server-side. A controlled CLI bootstrap creates the first two Admin accounts; local demo mode remains explicitly unauthenticated. Manager invitation, acceptance, resend, revoke, and restore workflows are implemented with hashed one-time tokens and a bounded email worker. Live invitation delivery is on hold until a sender domain is verified and Resend is configured; MongoDB connection and live workflows also remain unverified end to end.
 - Sign-out is available in the workspace top bar at desktop and mobile sizes. The wedding name is presented as static workspace context, and the displayed couple name uses a red heart in place of the ampersand.
 - RSVP dashboard figures were corrected to be internally consistent: 124 responses (67%), 18 declined, and 44 pending out of 186 invited.
 - Source formatting and TypeScript type checking were completed during the foundation/dashboard work.
 - The current implementation passes `npm run typecheck` and `npm run build`.
+
+- Local development can capture Manager invitation emails in a loopback inbox. The worker stores links in memory, and real delivery still requires a verified Resend domain.
 
 ## Milestones
 
@@ -33,10 +35,12 @@ This file tracks major development milestones and the current state of the Make 
 | 2026-11-29 | Manager invitations              | Added Admin-only invitation/member APIs and Settings controls, seven-day hashed one-time setup tokens, acceptance and account setup, resend/revoke/restore actions, rate-limited invitation requests, and a bounded email worker with retry handling. Live invitation delivery is on hold until a sender domain is verified and Resend is configured; MongoDB connectivity also needs end-to-end verification. |
 | 2026-11-29 | Persisted wedding events         | Added Admin/Manager event CRUD APIs and responsive workspace controls, IANA time-zone handling with UTC persistence, draft/published visibility, and Admin-only cancellation. Dashboard and public itinerary use wedding-scoped event data in live mode; demo mode remains sample-only. Live MongoDB workflows still need end-to-end verification. |
 | 2026-11-29 | Household and guest management  | Replaced the sample guest list with wedding-scoped household/guest APIs and workspace UI for search, contact details, notes, add/edit, pagination, and soft deactivation. Admins deactivate households; Admins and Managers manage guest records. Invitations and RSVPs are not included. Live MongoDB workflows still need end-to-end verification. |
+| 2026-12-03 | Invitation interface design    | Adapted Stitch's desktop and mobile invitation references to the existing workspace shell. Refined the Admin team invitation screen with role, delivery, and member states; added a household/event invitation preview with a review step. Guest selections are temporary, email delivery is not triggered, and guest invitation/RSVP workflows remain unimplemented. |
+| 2026-12-25 | Local invitation inbox | Added opt-in local email capture for Manager setup links. Verified a queued invitation was captured and its token was valid. Inbox contents clear when the worker stops; real email delivery requires Resend configuration. |
 
 ## Suggested next work
 
-Manager invitation delivery is paused until a sender domain is available and verified. Event and household/guest workflows are implemented but still need live MongoDB verification. The main implementation areas still include:
+Manager invitations can be captured in a development inbox on loopback. A verified sender domain is still required for real delivery. Event and household/guest workflows are implemented but still need live MongoDB verification. The main implementation areas still include:
 
 - Password reset/change, multi-session management, and shared-store authentication rate limiting before scaling.
 - Event-specific household invitations, guest-link access, and household/event RSVPs.

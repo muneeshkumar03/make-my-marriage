@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { loadEnvConfig } from "@next/env";
 import type { JobRecord } from "@/modules/jobs/types";
+import { startLocalInbox, stopLocalInbox } from "@/infrastructure/email/local-inbox";
 
 loadEnvConfig(process.cwd());
 
@@ -10,7 +11,7 @@ type Dependencies = {
   getMongoClient: typeof import("@/infrastructure/mongodb/client").getMongoClient;
   collections: typeof import("@/infrastructure/mongodb/collections").collections;
   invitationEncryptionConfigured: typeof import("@/modules/auth/invitation-seal").invitationEncryptionConfigured;
-  liveEmailConfigurationIsPresent: typeof import("@/modules/email/provider").liveEmailConfigurationIsPresent;
+  emailDeliveryMode: typeof import("@/modules/email/provider").emailDeliveryMode;
   claimNextManagerInvitationJob: typeof import("@/modules/jobs/repository").claimNextManagerInvitationJob;
   markManagerInvitationCancelled: typeof import("./handlers/manager-invitation").markManagerInvitationCancelled;
   markManagerInvitationFailed: typeof import("./handlers/manager-invitation").markManagerInvitationFailed;
@@ -48,7 +49,7 @@ process.once("SIGINT", () => stop("SIGINT"));
 function invitationDeliveryConfigured() {
   const deps = getDependencies();
   return (
-    deps.liveEmailConfigurationIsPresent() &&
+    deps.emailDeliveryMode() !== "unavailable" &&
     deps.invitationEncryptionConfigured()
   );
 }
@@ -108,7 +109,14 @@ async function retryOrFail(job: JobRecord, error: unknown) {
       event: exhausted ? "job_failed" : "job_retry_scheduled",
       jobId: job._id.toHexString(),
       attempt: job.attempts,
-      errorCategory: error instanceof Error ? error.name : "UnknownError",
+      errorCode:
+        error instanceof Error &&
+        "failureCode" in error &&
+        typeof error.failureCode === "string"
+          ? error.failureCode
+          : error instanceof Error
+            ? error.name
+            : "unknown_error",
     }),
   );
 }
@@ -171,14 +179,17 @@ async function run() {
     collections: collectionNames.collections,
     invitationEncryptionConfigured:
       invitationSeal.invitationEncryptionConfigured,
-    liveEmailConfigurationIsPresent:
-      emailProvider.liveEmailConfigurationIsPresent,
+    emailDeliveryMode: emailProvider.emailDeliveryMode,
     claimNextManagerInvitationJob: jobs.claimNextManagerInvitationJob,
     markManagerInvitationCancelled: handler.markManagerInvitationCancelled,
     markManagerInvitationFailed: handler.markManagerInvitationFailed,
     sendManagerInvitation: handler.sendManagerInvitation,
   };
   const deps = getDependencies();
+  if (!deps.isDemoMode() && deps.emailDeliveryMode() === "local") {
+    await startLocalInbox();
+    console.info("Local email inbox: http://127.0.0.1:8025");
+  }
   console.info(
     JSON.stringify({
       service: "worker",
@@ -225,6 +236,7 @@ async function run() {
   if (mongoUsed) {
     await (await deps.getMongoClient().catch(() => null))?.close();
   }
+  await stopLocalInbox();
   console.info(
     JSON.stringify({ service: "worker", event: "stopped", workerId }),
   );
