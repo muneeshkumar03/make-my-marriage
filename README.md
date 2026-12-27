@@ -77,6 +77,12 @@ updating the code.
 
 Login and invitation throttling are process-local in this first pass. Use a shared rate-limit store before scaling the web app to multiple instances.
 
+For registration HTTP 503 errors, filter private runtime logs for `registration`.
+Check `outcome` for `demo_mode`, `missing_unique_email_index` or `failed`.
+For failures, use `stage`, `errorType` and any numeric `mongoCode` to diagnose the
+operation. If `commitConfirmed` is true, sign in with the account already created.
+A false value means the server could not confirm the commit.
+
 ### Manager invitations
 
 An Admin can invite a family member from **Settings → People & access**. The invitee receives a one-time setup link that expires after seven days. A pending invitation can be resent or revoked; activated Manager access can be revoked or restored. Setup links are hashed in `authTokens`; their encrypted outbox payload is decrypted only by the email worker. The raw token is never returned by the Admin API.

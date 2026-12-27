@@ -43,6 +43,7 @@ This file tracks major development milestones and the current state of the Make 
 | 2026-12-26 | Account email uniqueness | Registration now rejects normalized duplicate emails and requires the full unique MongoDB email index; invitation acceptance also requires it. Added a read-only account audit. Existing duplicates require manual review before index creation. |
 | 2026-12-27 | Production deployment guidance | Documented Vercel production environment variables, redeployment, MongoDB readiness checks, index setup, and the separate email worker. Hosting settings and live connectivity remain unverified. |
 | 2026-12-27 | Forgot password diagnostics | Added server-only lookup and queue outcomes for reset requests. Production diagnosis awaits a fresh request on the updated deployment. |
+| 2026-12-27 | Registration diagnostics | Added private HTTP 503 logs for configuration, index checks, account creation and sign-in. Production cause remains unconfirmed. |
 
 ## Suggested next work
 

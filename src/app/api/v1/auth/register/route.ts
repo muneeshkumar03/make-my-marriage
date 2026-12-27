@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ObjectId } from "mongodb";
+import { MongoError, ObjectId } from "mongodb";
 import { isDemoMode } from "@/infrastructure/config";
 import { getDatabase, getMongoClient } from "@/infrastructure/mongodb/client";
 import { collections } from "@/infrastructure/mongodb/collections";
@@ -17,7 +17,10 @@ function failure(status: number, message: string) {
 
 export async function POST(request: NextRequest) {
   if (!requestHasSameOrigin(request)) return failure(403, "Request not authorized.");
-  if (isDemoMode()) return failure(503, "Registration requires a live workspace configuration.");
+  if (isDemoMode()) {
+    console.warn(JSON.stringify({ event: "registration", outcome: "demo_mode" }));
+    return failure(503, "Registration requires a live workspace configuration.");
+  }
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
     return failure(415, "Send a JSON registration request.");
   const raw = await request.text();
@@ -48,40 +51,58 @@ export async function POST(request: NextRequest) {
   const rateKey = hashToken("registration:" + normalizeEmail(email));
   if (tokenActionIsRateLimited(rateKey, ip)) return failure(429, "Too many registration attempts. Try again later.");
   recordTokenAction(rateKey, ip);
+  let stage = "connect";
+  let commitConfirmed = false;
   try {
     const db = await getDatabase();
     const client = await getMongoClient();
+    stage = "lookup_user";
     const normalized = normalizeEmail(email);
     if (await db.collection<UserRecord>(collections.users).findOne(
       { emailNormalized: normalized }, { projection: { _id: 1 } },
     )) return failure(409, "An account with this email already exists. Sign in or reset your password.");
-    if (!(await hasUniqueAccountEmailIndex(db)))
+    stage = "check_email_index";
+    if (!(await hasUniqueAccountEmailIndex(db))) {
+      console.warn(JSON.stringify({ event: "registration", outcome: "missing_unique_email_index", stage }));
       return failure(503, "Registration is temporarily unavailable. The database email index needs to be configured.");
+    }
     const now = new Date();
     const userId = "usr_" + createOpaqueToken(18);
     const weddingId = new ObjectId();
+    stage = "derive_password";
     const credential = await derivePassword(password);
+    stage = "prepare_wedding";
     const slug = weddingName.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60).replace(/-$/, "") || "wedding";
+    stage = "start_session";
     const session = client.startSession();
     try {
+      stage = "start_transaction";
       await session.withTransaction(async () => {
+        stage = "insert_user";
         await db.collection<UserRecord>(collections.users).insertOne({
           _id: userId, displayName: displayName.trim(), email: normalized, emailNormalized: normalized,
           status: "active", passwordCredential: credential, lastLoginAt: null, createdAt: now, updatedAt: now,
         }, { session });
+        stage = "insert_wedding";
         await db.collection<WeddingRecord>(collections.weddings).insertOne({
           _id: weddingId, name: weddingName.trim(), slug: slug + "-" + createOpaqueToken(6).toLowerCase().replace(/[^a-z0-9]/g, "x"),
           locale: "en", timeZone, currency, lifecycle: "active", retentionChoice: "indefinite",
           albumPublicUntil: null, archivedAt: null, createdAt: now, updatedAt: now,
           weddingDate, location: location.trim(),
         }, { session });
+        stage = "insert_membership";
         await db.collection<MembershipRecord>(collections.memberships).insertOne({
           _id: new ObjectId(), weddingId, userId, emailNormalized: normalized, role: "admin",
           status: "active", invitedBy: null, activatedAt: now, createdAt: now, updatedAt: now,
         }, { session });
+        stage = "commit_transaction";
       });
+      commitConfirmed = true;
+      stage = "end_session";
     } finally { await session.endSession(); }
+    stage = "issue_session";
     const { token } = await issueSession(userId, request.headers.get("user-agent"));
+    stage = "set_cookie";
     const response = NextResponse.json({ data: { registered: true } }, { status: 201 });
     response.cookies.set(sessionCookieName(), token, sessionCookieOptions());
     return response;
@@ -92,6 +113,15 @@ export async function POST(request: NextRequest) {
         return failure(409, "An account with this email already exists. Sign in or reset your password.");
       return failure(409, "The workspace could not be created with these details. Please try again.");
     }
+    // Never log the exception message, request body or MongoDB documents.
+    console.error(JSON.stringify({
+      event: "registration",
+      outcome: "failed",
+      stage,
+      commitConfirmed,
+      errorType: error instanceof MongoError ? error.constructor.name : "application",
+      mongoCode: error instanceof MongoError && typeof error.code === "number" ? error.code : undefined,
+    }));
     return failure(503, "Registration is temporarily unavailable. If your account was created, sign in to continue.");
   }
 }
