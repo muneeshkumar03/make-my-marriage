@@ -44,6 +44,7 @@ This file tracks major development milestones and the current state of the Make 
 | 2026-12-27 | Production deployment guidance | Documented Vercel production environment variables, redeployment, MongoDB readiness checks, index setup, and the separate email worker. Hosting settings and live connectivity remain unverified. |
 | 2026-12-27 | Forgot password diagnostics | Added server-only lookup and queue outcomes for reset requests. Production diagnosis awaits a fresh request on the updated deployment. |
 | 2026-12-27 | Registration diagnostics | Added private HTTP 503 logs for configuration, index checks, account creation and sign-in. Production cause remains unconfirmed. |
+| 2026-12-27 | Registration database diagnostics | Added the selected database, configuration source and SRV hostname to private registration logs. A production request is needed to confirm the deployed target. |
 
 ## Suggested next work
 

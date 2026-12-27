@@ -1,7 +1,8 @@
 import { MongoClient, type Db } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
-const databaseName = process.env.MONGODB_DATABASE || "wedding_platform";
+const configuredDatabase = process.env.MONGODB_DATABASE;
+const databaseName = configuredDatabase || "wedding_platform";
 let clientPromise: Promise<MongoClient> | undefined;
 
 export async function getMongoClient(): Promise<MongoClient> {
@@ -23,6 +24,18 @@ export async function getMongoClient(): Promise<MongoClient> {
 
 export async function getDatabase(): Promise<Db> {
   return (await getMongoClient()).db(databaseName);
+}
+
+/** Private runtime diagnostics only. Never serialize the URI or client options. */
+export function databaseDiagnostics(db?: Db) {
+  const name = db?.databaseName ?? databaseName;
+  return {
+    database: /^[a-zA-Z0-9_-]{1,63}$/.test(name) ? name : "[redacted]",
+    databaseSource: configuredDatabase ? "MONGODB_DATABASE" : "fallback",
+    databaseWhitespace: name.trim() !== name,
+    databaseSelected: Boolean(db),
+    clusterHost: db?.client.options.srvHost ?? null,
+  };
 }
 
 export async function checkMongo(): Promise<"connected" | "unavailable"> {

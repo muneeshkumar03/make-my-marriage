@@ -78,6 +78,10 @@ updating the code.
 Login and invitation throttling are process-local in this first pass. Use a shared rate-limit store before scaling the web app to multiple instances.
 
 For registration HTTP 503 errors, filter private runtime logs for `registration`.
+The `database_selected` entry shows the MongoDB database, configuration source
+and SRV cluster hostname. Compare these with the intended production target.
+If `databaseSelected` is false on a failure, only the configured name is known.
+Unusual names are redacted. Check `databaseWhitespace` for accidental spaces.
 Check `outcome` for `demo_mode`, `missing_unique_email_index` or `failed`.
 For failures, use `stage`, `errorType` and any numeric `mongoCode` to diagnose the
 operation. If `commitConfirmed` is true, sign in with the account already created.

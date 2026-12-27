@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { MongoError, ObjectId } from "mongodb";
 import { isDemoMode } from "@/infrastructure/config";
-import { getDatabase, getMongoClient } from "@/infrastructure/mongodb/client";
+import { databaseDiagnostics, getDatabase, getMongoClient } from "@/infrastructure/mongodb/client";
 import { collections } from "@/infrastructure/mongodb/collections";
 import { hasUniqueAccountEmailIndex } from "@/infrastructure/mongodb/account-index";
 import { requestHasSameOrigin } from "@/modules/auth/csrf";
@@ -51,10 +51,13 @@ export async function POST(request: NextRequest) {
   const rateKey = hashToken("registration:" + normalizeEmail(email));
   if (tokenActionIsRateLimited(rateKey, ip)) return failure(429, "Too many registration attempts. Try again later.");
   recordTokenAction(rateKey, ip);
+  let target = databaseDiagnostics();
   let stage = "connect";
   let commitConfirmed = false;
   try {
     const db = await getDatabase();
+    target = databaseDiagnostics(db);
+    console.info(JSON.stringify({ event: "registration", outcome: "database_selected", ...target }));
     const client = await getMongoClient();
     stage = "lookup_user";
     const normalized = normalizeEmail(email);
@@ -63,7 +66,7 @@ export async function POST(request: NextRequest) {
     )) return failure(409, "An account with this email already exists. Sign in or reset your password.");
     stage = "check_email_index";
     if (!(await hasUniqueAccountEmailIndex(db))) {
-      console.warn(JSON.stringify({ event: "registration", outcome: "missing_unique_email_index", stage }));
+      console.warn(JSON.stringify({ event: "registration", outcome: "missing_unique_email_index", stage, ...target }));
       return failure(503, "Registration is temporarily unavailable. The database email index needs to be configured.");
     }
     const now = new Date();
@@ -119,6 +122,7 @@ export async function POST(request: NextRequest) {
       outcome: "failed",
       stage,
       commitConfirmed,
+      ...target,
       errorType: error instanceof MongoError ? error.constructor.name : "application",
       mongoCode: error instanceof MongoError && typeof error.code === "number" ? error.code : undefined,
     }));
