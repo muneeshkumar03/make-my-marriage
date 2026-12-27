@@ -91,4 +91,29 @@ Admins and Managers can create and search households, record private contact det
 
 Copy `.env.example` to `.env.local` if you want to configure local services. Keep all provider keys server-side; do not add them to `NEXT_PUBLIC_*` variables. The example contains placeholders only. `render.yaml` defaults both services to demo mode; configure private Render environment values before using real services.
 
+### Vercel production
+
+In **Project → Settings → Environment Variables**, add the following for the
+**Production** environment.
+
+| Variable | Value |
+| --- | --- |
+| `DEMO_MODE` | `false` |
+| `MONGODB_URI` | Your private MongoDB connection string |
+| `MONGODB_DATABASE` | The intended database name |
+| `APP_BASE_URL` | Your custom domain with `https://` |
+
+Redeploy to production after changing variables. Check `/api/health` for
+`mode: live` and `dependencies.mongodb: connected`, then open `/sign-in`.
+Ensure MongoDB Atlas permits connections from your deployment and the database
+user has the required access. Review the target database and run
+`npm run db:indexes` against it before registering accounts. If existing
+duplicates are possible, run `npm run db:audit-accounts` first.
+
+Invitation and password-reset email also require `AUTH_TOKEN_ENCRYPTION_KEY`,
+`EMAIL_DELIVERY_MODE=resend`, `RESEND_API_KEY`, and `EMAIL_FROM` with an
+authorized sender. Run `npm run worker` on a separate long-running service
+with the same database, encryption key, and email configuration. Keep secrets
+in the hosting providers' private environment settings.
+
 The product documents conflict on auth library use: the architecture proposal says Better Auth, while the database/API documents say application-managed auth without a third-party auth library. The project instruction resolves this scaffold in favor of application-owned auth. The PRD leaves several release behaviors open; those flows remain unimplemented. The public wedding website follows the connected Stitch guest-site design direction, adapted to the selected TheGather brand. It uses demo wedding content; invitation lookup, RSVPs, and photo uploads are not connected to live workflows.
