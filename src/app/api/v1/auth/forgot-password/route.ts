@@ -13,8 +13,16 @@ function failure(status: number, message: string) {
 
 export async function POST(request: NextRequest) {
   if (!requestHasSameOrigin(request)) return failure(403, "Request not authorized.");
-  if (isDemoMode() || emailDeliveryMode() === "unavailable" || !invitationEncryptionConfigured())
+  const demo = isDemoMode();
+  const emailConfigured = emailDeliveryMode() !== "unavailable";
+  const encryptionConfigured = invitationEncryptionConfigured();
+  if (demo || !emailConfigured || !encryptionConfigured) {
+    console.warn(JSON.stringify({
+      event: "forgot_password", outcome: "configuration_unavailable",
+      demo, emailConfigured, encryptionConfigured,
+    }));
     return failure(503, "Password reset is temporarily unavailable.");
+  }
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
     return failure(415, "Send a JSON request.");
   let email: unknown;
@@ -31,9 +39,12 @@ export async function POST(request: NextRequest) {
     return failure(429, "Too many requests. Try again later.");
   recordPasswordResetRequest(normalized, ip);
   try {
-    await queuePasswordReset(normalized);
+    // Log only the final transaction outcome, never individual retry attempts.
+    const outcome = await queuePasswordReset(normalized);
+    console.info(JSON.stringify({ event: "forgot_password", outcome }));
     return NextResponse.json({ data: { requested: true } }, { status: 202, headers: { "Cache-Control": "no-store" } });
   } catch {
+    console.error(JSON.stringify({ event: "forgot_password", outcome: "queue_failed" }));
     return failure(503, "Password reset is temporarily unavailable.");
   }
 }

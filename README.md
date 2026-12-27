@@ -43,6 +43,14 @@ On the sign-in page, select **Forgot password?** and enter the account email. Th
 
 Use live MongoDB mode and the same email and encryption configuration as invitations. Restart both `npm run dev` and `npm run worker` after updating code or environment settings. For local testing, use `EMAIL_DELIVERY_MODE=local` and open [the local inbox](http://127.0.0.1:8025). For real delivery, configure Resend and an authorized sender. Resend's `onboarding@resend.dev` is limited to the account owner's address until a sender domain is verified. No email is sent in demo mode.
 
+For a missing reset email, filter private runtime logs for `forgot_password`.
+A 202 response has one final `outcome`. The first unmatched lookup returns
+`no_active_user`, `no_active_membership`, or `no_active_wedding`.
+`queued` means MongoDB committed the token, delivery and worker job. Check
+the worker for delivery progress. A 503 logs `configuration_unavailable`
+with readiness flags or `queue_failed` for a queue operation error.
+Keep these logs private because they indicate account eligibility.
+
 ### First Admin setup
 
 Visitors can also create an Admin account and a new wedding workspace at

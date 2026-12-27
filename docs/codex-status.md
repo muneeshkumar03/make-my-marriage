@@ -42,6 +42,7 @@ This file tracks major development milestones and the current state of the Make 
 | 2026-12-26 | Password reset | Added the forgot-password and reset screens, rate-limited APIs, 30-minute hashed one-use tokens, encrypted email jobs, local inbox and Resend delivery, and session revocation on reset. Restart the worker to handle the new job kind. Live delivery remains dependent on provider configuration. |
 | 2026-12-26 | Account email uniqueness | Registration now rejects normalized duplicate emails and requires the full unique MongoDB email index; invitation acceptance also requires it. Added a read-only account audit. Existing duplicates require manual review before index creation. |
 | 2026-12-27 | Production deployment guidance | Documented Vercel production environment variables, redeployment, MongoDB readiness checks, index setup, and the separate email worker. Hosting settings and live connectivity remain unverified. |
+| 2026-12-27 | Forgot password diagnostics | Added server-only lookup and queue outcomes for reset requests. Production diagnosis awaits a fresh request on the updated deployment. |
 
 ## Suggested next work
 

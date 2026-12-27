@@ -17,18 +17,19 @@ export async function queuePasswordReset(emailNormalized: string) {
   const client = await getMongoClient();
   const session = client.startSession();
   try {
-    await session.withTransaction(async () => {
+    return await session.withTransaction(async () => {
       const user = await db.collection<UserRecord>(collections.users).findOne(
         { emailNormalized, status: "active" }, { session },
       );
-      if (!user) return;
+      if (!user) return "no_active_user" as const;
       const memberships = await db.collection<MembershipRecord>(collections.memberships)
         .find({ userId: user._id, status: "active" }, { session }).sort({ createdAt: 1 }).toArray();
+      if (!memberships.length) return "no_active_membership" as const;
       const wedding = await db.collection<WeddingRecord>(collections.weddings).findOne(
         { _id: { $in: memberships.map((membership) => membership.weddingId) }, lifecycle: "active" },
         { session },
       );
-      if (!wedding) return;
+      if (!wedding) return "no_active_wedding" as const;
       const now = new Date();
       const token = createOpaqueToken();
       const tokenId = new ObjectId();
@@ -55,6 +56,7 @@ export async function queuePasswordReset(emailNormalized: string) {
       await db.collection<AuthTokenRecord>(collections.authTokens).insertOne(tokenRecord, { session });
       await db.collection<EmailDeliveryRecord>(collections.emailDeliveries).insertOne(delivery, { session });
       await db.collection<JobRecord>(collections.jobs).insertOne(job, { session });
+      return "queued" as const;
     });
   } finally { await session.endSession(); }
 }
