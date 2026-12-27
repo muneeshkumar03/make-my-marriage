@@ -1,3 +1,4 @@
+import { scheduleAuthEmail } from "@/modules/email/schedule";
 import { ObjectId } from "mongodb";
 import { NextResponse, type NextRequest } from "next/server";
 import { isDemoMode } from "@/infrastructure/config";
@@ -171,6 +172,7 @@ export async function POST(
           "INVITATION_FAILED",
           "The invitation could not be queued.",
         );
+      scheduleAuthEmail(result.deliveryId);
       return NextResponse.json(
         {
           data: {
@@ -207,3 +209,5 @@ export async function POST(
 }
 
 export const runtime = "nodejs";
+
+export const maxDuration = 60;

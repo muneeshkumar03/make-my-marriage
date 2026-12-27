@@ -10,7 +10,8 @@ product documents. The original PDFs remain the source for other requirements.
   location, time zone and currency. The creator receives Admin access only to
   the newly created workspace.
 * An active Admin can invite another Admin or a Manager to the same workspace.
-  Invitations use expiring, one-time setup links delivered through the worker.
+  Invitations use expiring, one-time setup links sent through the shared email queue.
+  Resend delivery starts after the request commits. The worker handles backlog and later retries.
   An invitation does not grant access until it is accepted.
 * Guests use household invitation links without accounts. Guest invitation and
   RSVP persistence remain future work.

@@ -1,3 +1,4 @@
+import { scheduleAuthEmail } from "@/modules/email/schedule";
 import { NextResponse, type NextRequest } from "next/server";
 import { isDemoMode } from "@/infrastructure/config";
 import { requestHasSameOrigin } from "@/modules/auth/csrf";
@@ -40,7 +41,9 @@ export async function POST(request: NextRequest) {
   recordPasswordResetRequest(normalized, ip);
   try {
     // Log only the final transaction outcome, never individual retry attempts.
-    const outcome = await queuePasswordReset(normalized);
+    const result = await queuePasswordReset(normalized);
+    const outcome = typeof result === "string" ? result : "queued";
+    if (typeof result !== "string") scheduleAuthEmail(result.deliveryId);
     console.info(JSON.stringify({ event: "forgot_password", outcome }));
     return NextResponse.json({ data: { requested: true } }, { status: 202, headers: { "Cache-Control": "no-store" } });
   } catch {
@@ -50,3 +53,5 @@ export async function POST(request: NextRequest) {
 }
 
 export const runtime = "nodejs";
+
+export const maxDuration = 60;

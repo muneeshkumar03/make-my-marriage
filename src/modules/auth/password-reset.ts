@@ -56,7 +56,7 @@ export async function queuePasswordReset(emailNormalized: string) {
       await db.collection<AuthTokenRecord>(collections.authTokens).insertOne(tokenRecord, { session });
       await db.collection<EmailDeliveryRecord>(collections.emailDeliveries).insertOne(delivery, { session });
       await db.collection<JobRecord>(collections.jobs).insertOne(job, { session });
-      return "queued" as const;
+      return { deliveryId };
     });
   } finally { await session.endSession(); }
 }

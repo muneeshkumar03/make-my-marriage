@@ -35,11 +35,13 @@ export async function claimNextJob(workerId: string, leaseMs = 60_000) {
 /** Claims only the email job kind implemented by the current worker. */
 export async function claimNextAuthEmailJob(
   workerId: string,
+  jobId?: JobRecord["_id"],
   leaseMs = 90_000,
 ) {
   const now = new Date();
   return (await collection<JobRecord>(collections.jobs)).findOneAndUpdate(
     {
+      ...(jobId ? { _id: jobId } : {}),
       type: "email.send",
       "payload.kind": { $in: ["manager_invitation", "password_reset"] },
       $or: [

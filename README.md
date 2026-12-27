@@ -41,13 +41,13 @@ The main MongoDB collection names and a first-pass index initializer match the d
 
 On the sign-in page, select **Forgot password?** and enter the account email. The response is the same for known and unknown accounts. An active account receives a one-use link that expires after 30 minutes. Setting a new password (at least 12 characters) revokes all existing sessions.
 
-Use live MongoDB mode and the same email and encryption configuration as invitations. Restart both `npm run dev` and `npm run worker` after updating code or environment settings. For local testing, use `EMAIL_DELIVERY_MODE=local` and open [the local inbox](http://127.0.0.1:8025). For real delivery, configure Resend and an authorized sender. Resend's `onboarding@resend.dev` is limited to the account owner's address until a sender domain is verified. No email is sent in demo mode.
+Use live MongoDB mode and the same email and encryption configuration as invitations. Restart any running services after changing environment settings. For local testing, use `EMAIL_DELIVERY_MODE=local` and open [the local inbox](http://127.0.0.1:8025). For real delivery, configure Resend and an authorized sender. Resend's `onboarding@resend.dev` is limited to the account owner's address until a sender domain is verified. No email is sent in demo mode.
 
 For a missing reset email, filter private runtime logs for `forgot_password`.
 A 202 response has one final `outcome`. The first unmatched lookup returns
 `no_active_user`, `no_active_membership`, or `no_active_wedding`.
 `queued` means MongoDB committed the token, delivery and worker job. Check
-the worker for delivery progress. A 503 logs `configuration_unavailable`
+the server logs for delivery progress. A 503 logs `configuration_unavailable`
 with readiness flags or `queue_failed` for a queue operation error.
 Keep these logs private because they indicate account eligibility.
 
@@ -89,9 +89,11 @@ A false value means the server could not confirm the commit.
 
 ### Manager invitations
 
-An Admin can invite a family member from **Settings → People & access**. The invitee receives a one-time setup link that expires after seven days. A pending invitation can be resent or revoked; activated Manager access can be revoked or restored. Setup links are hashed in `authTokens`; their encrypted outbox payload is decrypted only by the email worker. The raw token is never returned by the Admin API.
+An Admin can invite a family member from **Settings → People & access**. The invitee receives a one-time setup link that expires after seven days. A pending invitation can be resent or revoked; activated Manager access can be revoked or restored. Setup links are hashed in `authTokens`; their encrypted outbox payload is decrypted by the server-side delivery handler. The raw token is never returned by the Admin API.
 
-Live invitation delivery is on hold until you have a domain you control and have verified it with Resend. The Manager invitation form stays disabled in demo mode and when required delivery settings are missing. For live invitations, set `AUTH_TOKEN_ENCRYPTION_KEY` to a stable 32-byte key encoded as base64 (generate one with `openssl rand -base64 32`), configure a Resend API key, an `EMAIL_FROM` address on that verified domain, and `APP_BASE_URL`, then run `npm run worker` in a separate process with `DEMO_MODE=false`. Keep the encryption key stable while invitation jobs are queued. Do not use the example placeholder values. The worker processes only Manager-invitation email jobs; other job types remain queued.
+For Resend delivery, configure the production settings below. Generate a stable
+32-byte base64 encryption key with `openssl rand -base64 32` if none exists.
+Keep the same key while any jobs are pending.
 
 For local testing without a verified domain, set `EMAIL_DELIVERY_MODE=local`, `APP_BASE_URL=http://localhost:3000`, and `DEMO_MODE=false` in `.env.local`. Keep the same encryption key and MongoDB configuration. Start `npm run dev` and `npm run worker` in separate terminals, then open [the local inbox](http://127.0.0.1:8025). The worker captures due invitations locally and marks them as captured. It sends no external email. Links work on this computer while the worker is running. The inbox is held in memory and clears when the worker stops, so use **Resend** to create a new link if needed. Use a dedicated development database because the worker claims queued jobs in its configured database. Local capture is disabled in production and requires a loopback app URL. Set `EMAIL_DELIVERY_MODE=resend` when ready for verified delivery.
 
@@ -130,8 +132,20 @@ duplicates are possible, run `npm run db:audit-accounts` first.
 
 Invitation and password-reset email also require `AUTH_TOKEN_ENCRYPTION_KEY`,
 `EMAIL_DELIVERY_MODE=resend`, `RESEND_API_KEY`, and `EMAIL_FROM` with an
-authorized sender. Run `npm run worker` on a separate long-running service
-with the same database, encryption key, and email configuration. Keep secrets
-in the hosting providers' private environment settings.
+authorized sender. Keep these values private.
+
+After MongoDB commits a new Admin or Manager invitation, resend or password
+reset, Next.js `after()` attempts Resend delivery for that specific job.
+No separate worker or cron is needed for the first attempt. Up to two short
+retries run within the function budget. The worker and web app share MongoDB
+leases and provider idempotency keys. A 202 indicates queueing, and `accepted`
+means provider acceptance. Check `job_completed`, `job_retry_scheduled`,
+`job_failed` or `email_dispatch_unavailable` in private logs.
+
+For older jobs, interrupted callbacks or remaining retries, run `npm run worker`
+with matching production settings on a long-running service. Without it, use
+**Resend invite** for an existing pending member or request a fresh password
+reset. The deployment itself does not send older jobs. Local inbox mode still
+requires its worker.
 
 The product documents conflict on auth library use: the architecture proposal says Better Auth, while the database/API documents say application-managed auth without a third-party auth library. The project instruction resolves this scaffold in favor of application-owned auth. The PRD leaves several release behaviors open; those flows remain unimplemented. The public wedding website follows the connected Stitch guest-site design direction, adapted to the selected TheGather brand. It uses demo wedding content; invitation lookup, RSVPs, and photo uploads are not connected to live workflows.

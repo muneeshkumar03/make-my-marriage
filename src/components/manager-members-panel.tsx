@@ -45,9 +45,9 @@ export function ManagerMembersPanel({
   const [notice, setNotice] = useState("");
   const canInvite = !demoMode && role === "admin" && deliveryConfigured;
 
-  const loadMembers = useCallback(async () => {
+  const loadMembers = useCallback(async (background = false) => {
     if (demoMode || role !== "admin" || !weddingId) return;
-    setLoading(true);
+    if (!background) setLoading(true);
     try {
       const response = await fetch(`/api/v1/weddings/${weddingId}/members`, {
         cache: "no-store",
@@ -58,19 +58,32 @@ export function ManagerMembersPanel({
           payload?.error?.message ?? "Members could not be loaded.",
         );
       setMembers(payload.data.members as Member[]);
-      setError("");
+      if (!background) setError("");
     } catch (cause) {
+      if (background) return;
       setError(
         cause instanceof Error ? cause.message : "Members could not be loaded.",
       );
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   }, [demoMode, role, weddingId]);
 
   useEffect(() => {
     void loadMembers();
   }, [loadMembers]);
+
+  const waiting = members.some((member) =>
+    member.status === "invited" && member.emailStatus === "queued"
+  );
+  const [refreshKey, setRefreshKey] = useState(0);
+  useEffect(() => {
+    if (!waiting || localInbox) return;
+    const timers = [3000, 12000, 30000].map((delay) =>
+      window.setTimeout(() => void loadMembers(true), delay)
+    );
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [waiting, refreshKey, localInbox, loadMembers]);
 
   async function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -94,8 +107,9 @@ export function ManagerMembersPanel({
       setDisplayName("");
       setEmail("");
       setNotice(
-        "Team invitation queued. The worker will deliver the setup link when configured and running.",
+        "Invitation created. Check the email status below.",
       );
+      setRefreshKey((key) => key + 1);
       await loadMembers();
     } catch (cause) {
       setError(
@@ -141,6 +155,7 @@ export function ManagerMembersPanel({
           ? "A new setup link has been queued."
           : `Manager access ${action === "active" ? "restored" : "revoked"}.`,
       );
+      setRefreshKey((key) => key + 1);
       await loadMembers();
     } catch (cause) {
       setError(
@@ -186,7 +201,7 @@ export function ManagerMembersPanel({
       ) : !deliveryConfigured ? (
         <div className="manager-delivery-note" role="alert">
           <strong>Email delivery is not configured</strong>
-          <span>Set the stable token-encryption key, Resend API key, sender address, and app URL. Verify the sender domain and run the email worker before inviting Managers.</span>
+          <span>Set the stable token-encryption key, Resend API key, sender address, and app URL. Verify the sender domain before inviting team members.</span>
         </div>
       ) : null}
 
@@ -229,8 +244,7 @@ export function ManagerMembersPanel({
 
       {!demoMode && deliveryConfigured ? (
         <p className="manager-delivery-caption">
-          Submitting creates the Manager invitation and queues its setup email. A
-          running worker is required to deliver it.
+          Each setup link expires in seven days. Use Resend invite to replace a pending link.
         </p>
       ) : null}
 
