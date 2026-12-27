@@ -11,7 +11,7 @@ This file tracks major development milestones and the current state of the Make 
 - The wedding-specific public site at `/w/[slug]` now follows the new Stitch guest-site direction, including a hero, invitation entry point, story, itinerary, travel notes, album preview, and FAQ. It remains a static demo using sample wedding details.
 - Dashboard metrics, RSVP summary, team, expenses, and album preview remain demo content. They are not backed by production workflows or persisted application data.
 - Wedding events now have persisted Admin/Manager create, read, and update workflows using the configured MongoDB database. Event writes enforce the wedding's IANA time zone; Admin cancellation retains the record. Draft events stay private; published events appear in the public itinerary. The dashboard schedule reads from the same wedding-scoped collection in live mode. Demo mode continues to use labeled sample events.
-- Household and named-guest records now have wedding-scoped Admin/Manager search, create, read, update, and deactivation workflows. Contact fields stay behind authenticated workspace APIs; deactivation preserves record history. The Stitch-based household invitation screen is a temporary UI preview only: event selections are not saved and cannot be sent. Event-specific invitations and RSVP workflows remain unimplemented.
+- Household and named-guest records now have wedding-scoped Admin/Manager search, create, read, update, and deactivation workflows. Contact fields stay behind authenticated workspace APIs; deactivation preserves record history. Live household invitations now support event selection, email queueing and private read-only links. Online RSVP submission remains pending.
 - Local development defaults to clearly labeled demo mode. Provider boundaries exist for MongoDB, Cloudflare R2, Resend, and durable jobs; live services are not provisioned or connected by this work.
 - Admin/Manager email-password sign-in and sign-out use database-backed revocable sessions. Workspace pages check the active user, membership, and wedding lifecycle server-side. A controlled CLI bootstrap creates the first two Admin accounts; local demo mode remains explicitly unauthenticated. Manager invitation, acceptance, resend, revoke, and restore workflows are implemented with hashed one-time tokens and a bounded email worker. Resend delivery starts in the web app after commit. Live delivery needs verification.
 - Sign-out is available in the workspace top bar at desktop and mobile sizes. The wedding name is presented as static workspace context, and the displayed couple name uses a red heart in place of the ampersand.
@@ -46,13 +46,14 @@ This file tracks major development milestones and the current state of the Make 
 | 2026-12-27 | Registration diagnostics | Added private HTTP 503 logs for configuration, index checks, account creation and sign-in. Production cause remains unconfirmed. |
 | 2026-12-27 | Registration database diagnostics | Added the selected database, configuration source and SRV hostname to private registration logs. A production request is needed to confirm the deployed target. |
 | 2026-12-27 | Vercel authentication email | Added post-response sending and short retries for new Admin and Manager invitations, resends and password resets. Local capture, backlog and later retries require the separate worker. Live delivery remains unverified. |
+| 2026-12-27 | Guest invitation sending | Connected the household review screen to event invitations, pending RSVPs, the email queue and private event details. Demo stays preview-only. Live delivery and link access still need verification. |
 
 ## Suggested next work
 
 Manager invitations can be captured in a development inbox on loopback. A verified sender domain is still required for real delivery. Event and household/guest workflows are implemented but still need live MongoDB verification. The main implementation areas still include:
 
 - Signed-in password change, multi-session management, and shared-store authentication rate limiting before scaling.
-- Event-specific household invitations, guest-link access, and household/event RSVPs.
+- Guest session exchange, invitation management and household/event RSVP submission.
 - Remaining durable job handlers for photo processing/deletion and wedding retention; Manager-invitation email work has bounded retries and idempotent provider keys.
 - Direct-to-R2 photo uploads, background validation/processing, and album lifecycle behavior.
 - Additional transactional email templates and delivery-status webhooks through the configured provider.

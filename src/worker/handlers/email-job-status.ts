@@ -7,7 +7,7 @@ import type { JobRecord } from "@/modules/jobs/types";
 export async function markEmailJobStatus(job: JobRecord, status: "cancelled" | "failed") {
   const id = job.payload.emailDeliveryId;
   if (!job.weddingId || typeof id !== "string" || !ObjectId.isValid(id) ||
-      !["manager_invitation", "password_reset"].includes(String(job.payload.kind))) return;
+      !["manager_invitation", "password_reset", "event_invitation"].includes(String(job.payload.kind))) return;
   const db = await getDatabase();
   await db.collection<EmailDeliveryRecord>(collections.emailDeliveries).updateOne(
     { _id: new ObjectId(id), weddingId: job.weddingId, status: "queued", template: String(job.payload.kind) },

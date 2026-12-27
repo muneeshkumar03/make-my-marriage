@@ -1,3 +1,4 @@
+import { sendEventInvitation } from "@/worker/handlers/event-invitation";
 import { randomInt } from "node:crypto";
 import { getDatabase } from "@/infrastructure/mongodb/client";
 import { collections } from "@/infrastructure/mongodb/collections";
@@ -78,7 +79,9 @@ export async function processJob(job: JobRecord) {
     if (job.attempts > job.maxAttempts) throw new Error("Attempts exhausted");
     const result = job.payload.kind === "password_reset"
       ? await sendPasswordReset(job)
-      : await sendManagerInvitation(job);
+      : job.payload.kind === "event_invitation"
+        ? await sendEventInvitation(job)
+        : await sendManagerInvitation(job);
     if (result === "cancelled") {
       await markEmailJobStatus(job, "cancelled");
     }

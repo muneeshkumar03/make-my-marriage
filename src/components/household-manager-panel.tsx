@@ -328,6 +328,8 @@ export function HouseholdManagerPanel({
     return (
       <div className="household-manager">
         <HouseholdInvitationDesigner
+          weddingId={weddingId}
+          demoMode={demoMode}
           households={households}
           events={events}
           onBack={() => setShowInvitationDesigner(false)}

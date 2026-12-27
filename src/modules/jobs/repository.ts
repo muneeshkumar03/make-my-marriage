@@ -43,7 +43,7 @@ export async function claimNextAuthEmailJob(
     {
       ...(jobId ? { _id: jobId } : {}),
       type: "email.send",
-      "payload.kind": { $in: ["manager_invitation", "password_reset"] },
+      "payload.kind": { $in: ["manager_invitation", "password_reset", "event_invitation"] },
       $or: [
         { state: "queued", runAt: { $lte: now } },
         { state: "running", lockedUntil: { $lt: now } },

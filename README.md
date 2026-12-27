@@ -34,8 +34,8 @@ The main MongoDB collection names and a first-pass index initializer match the d
 ## Integration status
 
 - **Working locally:** Next.js pages, responsive workspace and public wedding website shells, sample content, health endpoint, Admin/Manager email-password sign-in and sign-out, database-backed revocable sessions, workspace membership checks, Manager invitation setup workflows, persisted wedding event create/read/update/cancel, household and named-guest management, public display of published events, and password/token primitives using Node.js `crypto`.
-- **Boundaries only:** Guest-link access interfaces; Cloudflare R2 client creation; photo and retention job handling.
-- **Not implemented:** Signed-in password change, multi-session management, guest invitation token exchange and RSVP persistence, event invitations, persisted wedding settings and expenses, R2 presigning or image transformations, and additional email templates. Login and reset rate limits are process-local and need a shared store before horizontal scaling. Demo mode continues to show sample events and guest records and does not persist changes.
+- **Boundaries only:** Cloudflare R2 client creation; photo and retention job handling.
+- **Not implemented:** Signed-in password change, multi-session management, guest session cookies and RSVP submission, persisted wedding settings and expenses, R2 presigning or image transformations, and additional email templates. Login and reset rate limits are process-local and need a shared store before horizontal scaling. Demo mode continues to show sample events and guest records and does not persist changes.
 
 ### Forgot password
 
@@ -103,7 +103,11 @@ Admins and Managers can create, edit, and publish wedding events from **Workspac
 
 ### Households and guests
 
-Admins and Managers can create and search households, record private contact details and planning notes, add named guests, and edit or deactivate guest records from **Workspace → Guests & RSVPs** when live MongoDB mode is enabled. Admins can deactivate households. Deactivation retains records and related invitation/RSVP history. Guest emails, phone numbers, and notes are returned only to authorized workspace members; no guest contact fields are exposed on public routes. The Stitch-based **Invite households** screen is currently a temporary UI preview: selections are not saved and nothing is sent. Event invitations, guest-link access, and RSVPs are not implemented yet.
+Admins and Managers can create and search households, record private contact details and planning notes, add named guests, and edit or deactivate guest records from **Workspace → Guests & RSVPs** when live MongoDB mode is enabled. Admins can deactivate households. Deactivation retains records and related invitation/RSVP history. Guest emails, phone numbers, and notes are returned only to authorized workspace members; no guest contact fields are exposed on public routes. In **Guests & RSVPs → Invite households**, select published events for active households with an email address. Review recipients before sending. Demo mode keeps the preview only.
+
+Each household request queues one email and creates or updates one invitation per selected event. New RSVP records start pending. Sending again replaces link access for the selected events, preserves existing responses and leaves other events unchanged. Check `emailDeliveries` for template `event_invitation`. A queued message has not yet been accepted by the provider. The web app attempts Resend delivery after commit. Local capture and backlog processing use the updated worker.
+
+Guests open a private read-only link without an account. The page posts the URL fragment to the guest endpoint and checks the household, recipient, wedding and published event scope on each load. Anyone with the link can read the invitation, so keep it private. Links have no automatic expiry. Guests should reply to the host directly until online RSVP submission is available.
 
 `GET /api/health` reports demo mode as healthy with MongoDB marked `demo`. In live mode it pings MongoDB and returns `503` if MongoDB is unavailable. This reports web readiness; it does not claim the worker or other providers are healthy.
 
@@ -134,7 +138,7 @@ Invitation and password-reset email also require `AUTH_TOKEN_ENCRYPTION_KEY`,
 `EMAIL_DELIVERY_MODE=resend`, `RESEND_API_KEY`, and `EMAIL_FROM` with an
 authorized sender. Keep these values private.
 
-After MongoDB commits a new Admin or Manager invitation, resend or password
+After MongoDB commits a new Admin, Manager or household invitation, resend or password
 reset, Next.js `after()` attempts Resend delivery for that specific job.
 No separate worker or cron is needed for the first attempt. Up to two short
 retries run within the function budget. The worker and web app share MongoDB

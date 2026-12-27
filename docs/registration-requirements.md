@@ -13,8 +13,7 @@ product documents. The original PDFs remain the source for other requirements.
   Invitations use expiring, one-time setup links sent through the shared email queue.
   Resend delivery starts after the request commits. The worker handles backlog and later retries.
   An invitation does not grant access until it is accepted.
-* Guests use household invitation links without accounts. Guest invitation and
-  RSVP persistence remain future work.
+* Guests use household invitation links without accounts. Household invitations create pending RSVP records. Guest response submission remains future work.
 * Existing bootstrap accounts and workspaces remain valid. The bootstrap CLI
   remains available for initial setup of an empty database.
 * Registration currently creates an active account without email verification.
