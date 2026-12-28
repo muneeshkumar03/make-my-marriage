@@ -67,10 +67,6 @@ export default async function SignInPage({
           <SignInForm />
         )}
 
-        <Link href="/w/demo-wedding" className="auth-guest-link">
-          Visiting as a guest? View the wedding website{" "}
-          <span aria-hidden="true">↗</span>
-        </Link>
         <Link href="/register" className="auth-guest-link">Create an Admin account</Link>
       </section>
     </main>
