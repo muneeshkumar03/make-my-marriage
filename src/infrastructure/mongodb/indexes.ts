@@ -89,6 +89,8 @@ export async function ensureIndexes() {
     db
       .collection(c.photos)
       .createIndex({ weddingId: 1, albumId: 1, status: 1, createdAt: -1 }),
+    db.collection(c.photos).createIndex({ weddingId: 1, albumId: 1, _id: -1 }),
+    db.collection(c.photos).createIndex({ weddingId: 1, albumId: 1, status: 1, _id: -1 }),
     db.collection(c.photos).createIndex({ originalKey: 1 }, { unique: true }),
     db.collection(c.jobs).createIndex({ idempotencyKey: 1 }, { unique: true }),
     db.collection(c.jobs).createIndex({ state: 1, runAt: 1, priority: -1 }),

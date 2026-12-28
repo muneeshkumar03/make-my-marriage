@@ -4,8 +4,8 @@ export function DemoNotice() {
   if (isDemoMode()) {
     return (
       <div className="demo-banner">
-        <strong>Demo workspace</strong> · Sample content only. Forms and provider
-        actions are placeholders in this foundation.
+        <strong>Demo workspace</strong> · Sample content only. Forms and
+        provider actions are placeholders in this foundation.
       </div>
     );
   }
@@ -13,8 +13,7 @@ export function DemoNotice() {
   return (
     <div className="demo-banner">
       <strong>Live workspace</strong> · Saved events and account access use
-      MongoDB. Guest counts, expenses, and album previews still include sample
-      content.
+      MongoDB. The dashboard still shows a sample planning team.
     </div>
   );
 }

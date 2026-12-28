@@ -2895,7 +2895,7 @@ button {
 }
 .dashboard-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 13px;
   margin-bottom: 17px;
 }
@@ -2950,6 +2950,10 @@ button {
     Georgia,
     serif;
   white-space: nowrap;
+}
+.dashboard-stats .dashboard-stat-value {
+  white-space: normal;
+  line-height: 1.15;
 }
 .dashboard-stat-card:last-child .dashboard-stat-value {
   font-size: 25px;
@@ -3084,91 +3088,6 @@ button {
   color: #55705b;
   font-size: 9px;
   font-weight: 700;
-}
-.response-rate {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 3px solid #e5ece3;
-  color: #31573f;
-  font-size: 10px;
-  font-weight: 700;
-}
-.response-summary {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 10px;
-}
-.response-summary strong {
-  color: #284736;
-  font:
-    500 31px/1 "Playfair Display",
-    Georgia,
-    serif;
-}
-.rsvp-progress {
-  display: flex;
-  gap: 3px;
-  height: 8px;
-  margin: 11px 0 13px;
-  border-radius: 9px;
-  overflow: hidden;
-  background: #efeee9;
-}
-.rsvp-progress span {
-  display: block;
-  height: 100%;
-}
-.rsvp-attending {
-  width: 66.67%;
-  background: #45684e;
-}
-.rsvp-declined {
-  width: 9.68%;
-  background: #b35d43;
-}
-.rsvp-pending {
-  flex: 1;
-  background: #e7c98e;
-}
-.rsvp-legend {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px 5px;
-  margin-bottom: 12px;
-}
-.rsvp-legend > span {
-  display: grid;
-  grid-template-columns: 9px 1fr;
-  align-items: center;
-  column-gap: 5px;
-  color: var(--muted);
-  font-size: 9px;
-  line-height: 1.35;
-}
-.rsvp-legend strong {
-  grid-column: 2;
-  color: #424942;
-  font-size: 10px;
-}
-.legend-dot {
-  grid-row: span 2;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.legend-dot.attending {
-  background: #45684e;
-}
-.legend-dot.declined {
-  background: #b35d43;
-}
-.legend-dot.pending {
-  background: #e7c98e;
 }
 .panel-footer-link {
   display: flex;
@@ -3501,9 +3420,6 @@ button {
   .event-status {
     font-size: 8px;
     padding: 4px 6px;
-  }
-  .rsvp-legend {
-    gap: 6px 3px;
   }
   .team-count {
     font-size: 9px;

@@ -215,7 +215,7 @@ export default async function WeddingSite({
             <h2 id="invitation-title">Your invitation, all in one place.</h2>
             <p>
               Open the personal link shared with your household to see your
-              event details and RSVP. No account is needed.
+              event details. Please reply directly to your host to RSVP.
             </p>
           </div>
           <div className="invitation-action">
@@ -344,13 +344,19 @@ export default async function WeddingSite({
               We’re making space for the little in-between moments, too. Visit
               the shared album to see the collection and add your own photos.
             </p>
-            <Link
-              className="wedding-button wedding-button-light"
-              href="/album/demo-album"
-            >
-              Open the sample album <span aria-hidden="true">→</span>
-            </Link>
-            <small>Demo preview · uploads are not available yet</small>
+            {demoMode ? (
+              <>
+                <Link
+                  className="wedding-button wedding-button-light"
+                  href="/album/demo-album"
+                >
+                  Open the sample album <span aria-hidden="true">→</span>
+                </Link>
+                <small>Demo preview · uploads are disabled</small>
+              </>
+            ) : (
+              <small>Use the album link or scan the QR code shared by your hosts.</small>
+            )}
           </div>
           <div className="memory-collage" aria-hidden="true">
             <div className="memory-tile memory-tile-one">

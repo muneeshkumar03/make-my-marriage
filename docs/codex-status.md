@@ -6,18 +6,19 @@ This file tracks major development milestones and the current state of the Make 
 
 ## Current state
 
+- [Photo albums](photo-album.md) support private team uploads, one-month guest sharing, R2 processing, moderation and dashboard counts. Album requests use bounded JSON reads, per-album visitor quotas and higher IP ceilings. Gallery refreshes retry transient failures. Live upload verification and index rollout are pending.
+
 - [Task management](task-management.md) includes wedding-scoped APIs, list, board, My Tasks, the overview widget, comments and activity. Atlas index rollout and live role verification remain pending.
 
 - The project has a modular Next.js App Router foundation using TypeScript and the Node.js runtime.
 - A responsive wedding workspace shell and an Admin dashboard are in place. The dashboard follows the connected Stitch design direction and uses the product name TheGather.
 - The wedding-specific public site at `/w/[slug]` now follows the new Stitch guest-site direction, including a hero, invitation entry point, story, itinerary, travel notes, album preview, and FAQ. It remains a static demo using sample wedding details.
-- Dashboard metrics, RSVP summary, team, expenses, and album preview remain demo content. They are not backed by production workflows or persisted application data.
+- Online RSVPs are marked “Coming soon” on the dashboard and guest page. Expenses also show “Coming soon” without sample amounts or entries. The dashboard planning team remains sample content.
 - Wedding events now have persisted Admin/Manager create, read, and update workflows using the configured MongoDB database. Event writes enforce the wedding's IANA time zone; Admin cancellation retains the record. Draft events stay private; published events appear in the public itinerary. The dashboard schedule reads from the same wedding-scoped collection in live mode. Demo mode continues to use labeled sample events.
 - Household and named-guest records now have wedding-scoped Admin/Manager search, create, read, update, and deactivation workflows. Contact fields stay behind authenticated workspace APIs; deactivation preserves record history. Live household invitations now support event selection, email queueing and private read-only links. Online RSVP submission remains pending.
-- Local development defaults to clearly labeled demo mode. Provider boundaries exist for MongoDB, Cloudflare R2, Resend, and durable jobs; live services are not provisioned or connected by this work.
+- Local development defaults to clearly labeled demo mode. Live mode uses MongoDB, Cloudflare R2, Resend and durable jobs.
 - Admin/Manager email-password sign-in and sign-out use database-backed revocable sessions. Workspace pages check the active user, membership, and wedding lifecycle server-side. A controlled CLI bootstrap creates the first two Admin accounts; local demo mode remains explicitly unauthenticated. Manager invitation, acceptance, resend, revoke, and restore workflows are implemented with hashed one-time tokens and a bounded email worker. Resend delivery starts in the web app after commit. Live delivery needs verification.
 - Sign-out is available in the workspace top bar at desktop and mobile sizes. The wedding name is presented as static workspace context, and the displayed couple name uses a red heart in place of the ampersand.
-- RSVP dashboard figures were corrected to be internally consistent: 124 responses (67%), 18 declined, and 44 pending out of 186 invited.
 - Source formatting and TypeScript type checking were completed during the foundation/dashboard work.
 - The current implementation passes `npm run typecheck` and `npm run build`.
 
@@ -52,6 +53,7 @@ This file tracks major development milestones and the current state of the Make 
 | 2026-12-28 | Task management design | Reviewed 14 Stitch exports. Defined tasks, taskComments and task activity in auditEvents, with wedding-scoped indexes and permissions. No live schema changes. |
 | 2026-12-28 | Task management implementation | Added the task API, responsive list and board, assignment and priority controls, creation and edit drawer, Admin deletion, My Tasks, comments, audit history, dashboard deadlines and revocation cleanup. Demo is read-only. Live verification remains pending. |
 | 2026-12-28 | Authentication form privacy | Added explicit POST actions and delayed form interaction until JavaScript is ready. Sign-in redirects credential query parameters to a clean URL. Verified the local HTML and redirect with empty parameters. Previously exposed passwords still require rotation. |
+| 2026-12-28 | Cloudflare R2 photo album | Added signed direct uploads, Sharp derivatives, hashed guest links and QR codes, guest access controls, pagination, retry and deletion jobs. Demo stays read-only. Live verification remains pending. |
 
 ## Suggested next work
 
@@ -59,14 +61,14 @@ Manager invitations can be captured in a development inbox on loopback. A verifi
 
 - Signed-in password change, multi-session management, and shared-store authentication rate limiting before scaling.
 - Guest session exchange, invitation management and household/event RSVP submission.
-- Remaining durable job handlers for photo processing/deletion and wedding retention; Manager-invitation email work has bounded retries and idempotent provider keys.
-- Direct-to-R2 photo uploads, background validation/processing, and album lifecycle behavior.
+- Wedding-wide retention jobs; Manager-invitation email work has bounded retries and idempotent provider keys.
+- Verify R2 CORS and end-to-end uploads, deploy gallery indexes, and arrange unattended cleanup.
 - Additional transactional email templates and delivery-status webhooks through the configured provider.
 - Persisted expenses, team management, and replacing dashboard demo data with authorized application data.
 
 ## Open product details
 
-Confirm relevant product details from the source documents before implementing affected workflows, including accepted photo formats and size limits, the exact anchor for one-month album expiry, and archive restore/export behavior. The repository guidance requires app-owned authentication with Node.js built-in cryptography; do not introduce another authentication library.
+Confirm relevant product details from the source documents before implementing affected workflows, including archive restore/export behavior. Review the initial 10 MiB limit, image formats and one-month activation rule before rollout. The repository guidance requires app-owned authentication with Node.js built-in cryptography; do not introduce another authentication library.
 
 ## Development note
 

@@ -1,5 +1,8 @@
 import { loadEnvConfig } from "@next/env";
-import { startLocalInbox, stopLocalInbox } from "@/infrastructure/email/local-inbox";
+import {
+  startLocalInbox,
+  stopLocalInbox,
+} from "@/infrastructure/email/local-inbox";
 
 loadEnvConfig(process.cwd());
 
@@ -47,12 +50,32 @@ async function run() {
       workerId,
     }),
   );
+  const photos = await import("@/modules/photos/process");
+  const storage = [
+    "R2_ACCOUNT_ID",
+    "R2_ACCESS_KEY_ID",
+    "R2_SECRET_ACCESS_KEY",
+    "R2_BUCKET_NAME",
+  ].every((key) => process.env[key] && process.env[key] !== "replace-me");
   while (!stopping) {
+    let worked = false;
+    if (!config.isDemoMode() && storage) {
+      try {
+        mongoUsed = true;
+        worked = await photos.processPhoto();
+      } catch {
+        console.warn("Photo queue unavailable");
+      }
+    }
+    if (stopping) break;
     if (!config.isDemoMode()) {
-      if (provider.emailDeliveryMode() === "unavailable" || !seal.invitationEncryptionConfigured()) {
+      if (
+        provider.emailDeliveryMode() === "unavailable" ||
+        !seal.invitationEncryptionConfigured()
+      ) {
         if (!warnedUnavailable) {
           console.warn(
-            "Authentication email is not configured; the worker will leave queued jobs untouched.",
+            "Authentication email is not configured; the worker will leave email jobs untouched.",
           );
           warnedUnavailable = true;
         }
@@ -80,7 +103,7 @@ async function run() {
         }
       }
     }
-    await pause();
+    if (!worked) await pause();
   }
   if (mongoUsed) {
     await (await mongodb.getMongoClient().catch(() => null))?.close();

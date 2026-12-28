@@ -1,3 +1,4 @@
+import { albumSummary } from "@/modules/albums/service";
 import { TaskPanel } from "@/components/task-panel";
 import Link from "next/link";
 import { ObjectId } from "mongodb";
@@ -38,15 +39,12 @@ const events = [
   },
 ];
 
-const expenses = [
-  { title: "Venue booking advance", category: "Venue", amount: "₹1,50,000" },
-  { title: "Floral design · Sangeet", category: "Decor", amount: "₹42,000" },
-  { title: "Family outfit fittings", category: "Attire", amount: "₹18,500" },
-];
-
 export default async function DashboardPage() {
   const demoMode = isDemoMode();
   const context = demoMode ? null : await getWorkspaceContext();
+  const album = context
+    ? await albumSummary(new ObjectId(context.wedding.id)).catch(() => null)
+    : null;
   let scheduleEvents = events.map((event, index) => ({
     ...event,
     id: `demo-${index}`,
@@ -155,31 +153,17 @@ export default async function DashboardPage() {
 
       <section className="dashboard-stats" aria-label="Wedding overview">
         <StatCard
-          icon="♧"
-          label="Invited households"
-          value="186"
-          note="Across four celebrations"
-          tone="green"
-        />
-        <StatCard
           icon="✓"
-          label="RSVPs received"
-          value="124"
-          note="67% have responded"
+          label="RSVPs"
+          value="Coming soon"
+          note="Online guest responses"
           tone="sage"
         />
         <StatCard
-          icon="◷"
-          label="Awaiting reply"
-          value="44"
-          note="A gentle reminder may help"
-          tone="gold"
-        />
-        <StatCard
-          icon="₹"
-          label="Expenses recorded"
-          value="₹8,42,500"
-          note="32 sample entries"
+          icon="▤"
+          label="Expenses"
+          value="Coming soon"
+          note="Payment tracking and totals"
           tone="rose"
         />
       </section>
@@ -219,43 +203,20 @@ export default async function DashboardPage() {
         </article>
 
         <div className="dashboard-side-stack">
-          <article className="dashboard-panel rsvp-panel">
+          <article className="dashboard-panel">
             <div className="dashboard-panel-heading">
               <div>
-                <div className="eyebrow">A little check-in</div>
+                <div className="eyebrow">Guests &amp; RSVPs</div>
                 <h2>Guest responses</h2>
               </div>
-              <span className="response-rate">67%</span>
             </div>
-            <div className="response-summary">
-              <strong>124</strong>
-              <span>of 186 households have replied</span>
-            </div>
-            <div
-              className="rsvp-progress"
-              role="img"
-              aria-label="124 attending, 18 declined, 44 awaiting a response"
-            >
-              <span className="rsvp-attending" />
-              <span className="rsvp-declined" />
-              <span className="rsvp-pending" />
-            </div>
-            <div className="rsvp-legend">
-              <span>
-                <i className="legend-dot attending" />
-                Attending <strong>124</strong>
-              </span>
-              <span>
-                <i className="legend-dot declined" />
-                Declined <strong>18</strong>
-              </span>
-              <span>
-                <i className="legend-dot pending" />
-                Pending <strong>44</strong>
-              </span>
-            </div>
+            <span className="badge">Coming soon</span>
+            <p className="dashboard-footnote">
+              You can send invitations now. For RSVPs, ask guests to reply
+              to you directly.
+            </p>
             <Link href="/workspace/guests" className="panel-footer-link">
-              Review guest responses <span aria-hidden="true">→</span>
+              Manage guests <span aria-hidden="true">→</span>
             </Link>
           </article>
 
@@ -290,57 +251,30 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <section className="dashboard-lower-grid" aria-label="Recent activity">
-        <article className="dashboard-panel expenses-panel">
-          <div className="dashboard-panel-heading">
-            <div>
-              <div className="eyebrow">The details add up</div>
-              <h2>Recent expenses</h2>
-            </div>
-            <Link href="/workspace/expenses" className="text-link">
-              View all <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-          <div className="expense-list">
-            {expenses.map((expense) => (
-              <div className="expense-row" key={expense.title}>
-                <div className="expense-icon" aria-hidden="true">
-                  ₹
-                </div>
-                <div className="expense-info">
-                  <strong>{expense.title}</strong>
-                  <span>{expense.category}</span>
-                </div>
-                <strong className="expense-amount">{expense.amount}</strong>
-              </div>
-            ))}
-          </div>
-          <p className="dashboard-footnote">
-            Recorded amounts only · No planned budget is shown
-          </p>
-        </article>
-
+      <section aria-label="Photo album">
         <article className="dashboard-panel album-panel">
           <div className="dashboard-panel-heading">
             <div>
               <div className="eyebrow">Memories to share</div>
               <h2>Guest photo album</h2>
             </div>
-            <span className="album-badge">Demo</span>
+            <span className="album-badge">{demoMode ? "Demo" : album?.label ?? "Unavailable"}</span>
           </div>
           <div className="album-preview-art" aria-hidden="true">
             <span className="album-sun" />
             <span className="album-arch album-arch-one" />
             <span className="album-arch album-arch-two" />
             <span className="album-ground" />
-            <span className="album-title-mark">A &amp; A</span>
+            <span className="album-title-mark">{demoMode ? "A & A" : "♡"}</span>
           </div>
           <div className="album-summary">
-            <strong>106</strong>
-            <span>sample photos marked ready</span>
+            <strong>{demoMode ? 106 : album?.count ?? "—"}</strong>
+            <span>{demoMode ? "sample photos marked ready" : "photos ready to view"}</span>
           </div>
           <p className="album-note">
-            Photo upload and processing are not connected in this demo.
+            {demoMode
+              ? "Photo upload and processing are not connected in this demo."
+              : "Open the album to view photos and manage contributions."}
           </p>
           <Link href="/workspace/album" className="panel-footer-link">
             Open album overview <span aria-hidden="true">→</span>

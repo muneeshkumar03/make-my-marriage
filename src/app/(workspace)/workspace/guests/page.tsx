@@ -114,7 +114,7 @@ export default async function GuestsPage() {
     <PageShell
       eyebrow="People & invitations"
       title="Guests & RSVPs"
-      description="Keep your people close and their plans in one place."
+      description="Manage households and send invitations. Online RSVPs are coming soon."
     >
       {loadError ? (
         <p className="household-error" role="alert">

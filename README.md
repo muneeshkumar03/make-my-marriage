@@ -1,6 +1,10 @@
 # TheGather · wedding planning foundation
 
-A modular Next.js foundation for the wedding planning platform described in the repository PDFs. It includes a responsive Admin/Manager workspace shell, sample pages for the planning areas, public wedding/invitation/album page shells, and server-side integration boundaries.
+A modular Next.js foundation for the wedding planning platform described in the repository PDFs. It includes a responsive Admin/Manager workspace shell, sample pages for the planning areas, public wedding pages, guest invitation access and a shared photo album, and server-side integration boundaries.
+
+## Photo album
+
+Open **Workspace → Photo album** to add private wedding photos. Admins can activate a one-month guest link and QR code. Copy the link when it appears. Guests can contribute without an account. See [photo album setup and rollout](docs/photo-album.md) for R2 CORS, upload limits, access rules and background processing.
 
 ## Task management
 
@@ -30,7 +34,7 @@ To run the worker shell separately:
 npm run worker
 ```
 
-The demo worker logs its mode and waits for shutdown signals without claiming jobs. In live mode, the worker handles queued Admin/Manager invitation and password-reset emails when the email mode and token-encryption key are configured. Other job types remain untouched until their handlers are implemented.
+The demo worker logs its mode and waits for shutdown signals without claiming jobs. In live mode, the worker handles queued Admin/Manager invitation and password-reset emails when the email mode and token-encryption key are configured. With R2 configured it also handles photo processing and deletion independently of email settings.
 
 ## Project map
 
@@ -45,8 +49,8 @@ The main MongoDB collection names and a first-pass index initializer match the d
 ## Integration status
 
 - **Working locally:** Next.js pages, responsive workspace and public wedding website shells, sample content, health endpoint, Admin/Manager email-password sign-in and sign-out, database-backed revocable sessions, workspace membership checks, Manager invitation setup workflows, persisted wedding event create/read/update/cancel, household and named-guest management, public display of published events, and password/token primitives using Node.js `crypto`.
-- **Boundaries only:** Cloudflare R2 client creation; photo and retention job handling.
-- **Not implemented:** Signed-in password change, multi-session management, guest session cookies and RSVP submission, persisted wedding settings and expenses, R2 presigning or image transformations, and additional email templates. Login and reset rate limits are process-local and need a shared store before horizontal scaling. Demo mode continues to show sample events and guest records and does not persist changes.
+- **Photo storage:** Private R2 uploads, signed reads, Sharp processing, album sharing and individual photo deletion. Wedding-wide retention jobs remain pending.
+- **Not implemented:** Signed-in password change, multi-session management, guest session cookies and RSVP submission, persisted wedding settings and expenses, and additional email templates. Login and reset rate limits are process-local and need a shared store before horizontal scaling. Demo mode continues to show sample events and guest records and does not persist changes.
 
 ### Authentication form privacy
 
@@ -150,6 +154,8 @@ In **Project → Settings → Environment Variables**, add the following for the
 | `MONGODB_DATABASE` | The intended database name |
 | `APP_BASE_URL` | Your custom domain with `https://` |
 
+For photo albums add `R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` as server-only variables. Run the separate worker for unattended backlog processing.
+
 Redeploy to production after changing variables. Check `/api/health` for
 `mode: live` and `dependencies.mongodb: connected`, then open `/sign-in`.
 Ensure MongoDB Atlas permits connections from your deployment and the database
@@ -175,4 +181,4 @@ with matching production settings on a long-running service. Without it, use
 reset. The deployment itself does not send older jobs. Local inbox mode still
 requires its worker.
 
-The product documents conflict on auth library use: the architecture proposal says Better Auth, while the database/API documents say application-managed auth without a third-party auth library. The project instruction resolves this scaffold in favor of application-owned auth. The PRD leaves several release behaviors open; those flows remain unimplemented. The public wedding website follows the connected Stitch guest-site design direction, adapted to the selected TheGather brand. It uses demo wedding content; invitation lookup, RSVPs, and photo uploads are not connected to live workflows.
+The product documents conflict on auth library use: the architecture proposal says Better Auth, while the database/API documents say application-managed auth without a third-party auth library. The project instruction resolves this scaffold in favor of application-owned auth. The PRD leaves several release behaviors open; those flows remain unimplemented. The public wedding website follows the connected Stitch guest-site design direction, adapted to the selected TheGather brand. It uses demo wedding content; guest invitation and album access use separate private links. Online RSVP submission remains pending.
