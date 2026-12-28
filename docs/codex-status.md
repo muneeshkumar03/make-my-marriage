@@ -51,6 +51,7 @@ This file tracks major development milestones and the current state of the Make 
 | 2026-12-27 | Guest invitation sending | Connected the household review screen to event invitations, pending RSVPs, the email queue and private event details. Demo stays preview-only. Live delivery and link access still need verification. |
 | 2026-12-28 | Task management design | Reviewed 14 Stitch exports. Defined tasks, taskComments and task activity in auditEvents, with wedding-scoped indexes and permissions. No live schema changes. |
 | 2026-12-28 | Task management implementation | Added the task API, responsive list and board, assignment and priority controls, creation and edit drawer, Admin deletion, My Tasks, comments, audit history, dashboard deadlines and revocation cleanup. Demo is read-only. Live verification remains pending. |
+| 2026-12-28 | Authentication form privacy | Added explicit POST actions and delayed form interaction until JavaScript is ready. Sign-in redirects credential query parameters to a clean URL. Verified the local HTML and redirect with empty parameters. Previously exposed passwords still require rotation. |
 
 ## Suggested next work
 

@@ -1,13 +1,18 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { isDemoMode } from "@/infrastructure/config";
 import { SignInForm } from "@/components/sign-in-form";
+
+export const metadata = { referrer: "no-referrer" as const };
 
 export default async function SignInPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string; invited?: string; logout?: string; reset?: string }>;
 }) {
-  const { error, invited, logout, reset } = await searchParams;
+  const query = await searchParams;
+  if ("email" in query || "password" in query) redirect("/sign-in");
+  const { error, invited, logout, reset } = query;
   const demoMode = isDemoMode();
   return (
     <main className="auth-shell">

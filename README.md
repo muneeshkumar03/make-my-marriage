@@ -48,6 +48,18 @@ The main MongoDB collection names and a first-pass index initializer match the d
 - **Boundaries only:** Cloudflare R2 client creation; photo and retention job handling.
 - **Not implemented:** Signed-in password change, multi-session management, guest session cookies and RSVP submission, persisted wedding settings and expenses, R2 presigning or image transformations, and additional email templates. Login and reset rate limits are process-local and need a shared store before horizontal scaling. Demo mode continues to show sample events and guest records and does not persist changes.
 
+### Authentication form privacy
+
+Sign-in, registration, invitation acceptance and password recovery use the
+shared `AuthForm` component. It sets an explicit POST action in the initial
+HTML and keeps the form inactive until JavaScript can submit JSON. Use the
+same component for new credential forms to avoid browser GET submissions.
+
+The sign-in page redirects URLs containing `email` or `password` query
+parameters to `/sign-in` and uses a no-referrer policy. This redirect cannot
+erase previously recorded URLs from browser history or server logs. If a
+password appeared in a URL, change it and remove the affected history entries.
+
 ### Forgot password
 
 On the sign-in page, select **Forgot password?** and enter the account email. The response is the same for known and unknown accounts. An active account receives a one-use link that expires after 30 minutes. Setting a new password (at least 12 characters) revokes all existing sessions.

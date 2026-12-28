@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthForm } from "@/components/auth-form";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
@@ -43,7 +45,7 @@ export function RegistrationForm() {
     <div className="section-overline">STEP {step} OF 2</div>
     <h1>{step === 1 ? "Create Admin Account" : "Set Up Your Wedding"}</h1>
     <p className="auth-intro">{step === 1 ? "Create your account to start a wedding workspace." : "Add the details for your new workspace."}</p>
-    <form className="auth-form" onSubmit={submit}>
+    <AuthForm action="/api/v1/auth/register" onSubmit={submit}>
       {step === 1 ? <>
         {field("displayName", "Full name", "text", "name")}
         {field("email", "Email address", "email", "email")}
@@ -59,6 +61,6 @@ export function RegistrationForm() {
       {error && <p className="auth-error" role="alert">{error}</p>}
       <button className="button auth-submit" disabled={busy} type="submit">{busy ? "Creating workspace…" : step === 1 ? "Continue" : "Create wedding workspace"}</button>
       {step === 2 && <button className="button secondary" type="button" onClick={() => setStep(1)}>Back</button>}
-    </form>
+    </AuthForm>
   </>;
 }

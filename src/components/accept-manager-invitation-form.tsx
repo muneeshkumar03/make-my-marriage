@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthForm } from "@/components/auth-form";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
@@ -44,7 +46,7 @@ export function AcceptManagerInvitationForm({ token }: { token: string }) {
   }
 
   return (
-    <form className="auth-form" onSubmit={submit}>
+    <AuthForm action="/api/v1/auth/invitations/accept" onSubmit={submit}>
       <label className="auth-field">
         <span>Your name</span>
         <input
@@ -98,6 +100,6 @@ export function AcceptManagerInvitationForm({ token }: { token: string }) {
         Use at least 12 characters. If you already have an account with this
         email, enter its current password.
       </p>
-    </form>
+    </AuthForm>
   );
 }

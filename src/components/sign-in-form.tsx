@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthForm } from "@/components/auth-form";
+
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -41,7 +43,7 @@ export function SignInForm() {
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit}>
+    <AuthForm action="/api/v1/auth/login" onSubmit={handleSubmit}>
       <label className="auth-field">
         <span>Email address</span>
         <input
@@ -87,6 +89,6 @@ export function SignInForm() {
         Admin and Manager accounts only. Guest invitations do not require an
         account.
       </p>
-    </form>
+    </AuthForm>
   );
 }

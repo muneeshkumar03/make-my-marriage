@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthForm } from "@/components/auth-form";
+
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -31,14 +33,14 @@ export function ForgotPasswordForm() {
     <p className="auth-success" role="status">If an active account uses this email, a reset link will be sent. Check your inbox or spam folder.</p>
     <button className="button" type="button" onClick={() => { setSubmitted(false); setEmail(""); }}>Request another link</button>
   </div>;
-  return <form className="auth-form" onSubmit={submit}>
+  return <AuthForm action="/api/v1/auth/forgot-password" onSubmit={submit}>
     <label className="auth-field"><span>Email address</span>
       <input type="email" name="email" autoComplete="email" autoCapitalize="none" maxLength={254}
         placeholder="you@example.com" required value={email} onChange={(event) => setEmail(event.target.value)} />
     </label>
     {error && <p className="auth-error" role="alert">{error}</p>}
     <button className="button auth-submit" disabled={busy} type="submit">{busy ? "Sending…" : "Send reset link"}</button>
-  </form>;
+  </AuthForm>;
 }
 
 export function ResetPasswordForm() {
@@ -81,7 +83,7 @@ export function ResetPasswordForm() {
   }
   if (token === null) return null;
   if (!token) return <p className="auth-error" role="alert">This link is invalid. <Link href="/forgot-password">Request a new link</Link>.</p>;
-  return <form className="auth-form" onSubmit={submit}>
+  return <AuthForm action="/api/v1/auth/reset-password" onSubmit={submit}>
     <label className="auth-field"><span>New password</span>
       <input type="password" autoComplete="new-password" minLength={12} maxLength={1024} required
         value={password} onChange={(event) => setPassword(event.target.value)} />
@@ -92,5 +94,5 @@ export function ResetPasswordForm() {
     </label>
     {error && <p className="auth-error" role="alert">{error} {error.includes("expired") && <Link href="/forgot-password">Request a new link</Link>}</p>}
     <button className="button auth-submit" disabled={busy} type="submit">{busy ? "Updating…" : "Set new password"}</button>
-  </form>;
+  </AuthForm>;
 }
