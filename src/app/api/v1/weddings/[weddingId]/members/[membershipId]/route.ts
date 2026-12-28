@@ -1,3 +1,4 @@
+import { unassignOpenTasks } from "@/modules/tasks/service";
 import { ObjectId } from "mongodb";
 import { NextResponse, type NextRequest } from "next/server";
 import { isDemoMode } from "@/infrastructure/config";
@@ -121,6 +122,7 @@ export async function PATCH(
           { session },
         );
         if (nextStatus === "revoked") {
+          await unassignOpenTasks(db, session, weddingObjectId, membershipObjectId, access.context.user.id, now);
           await db
             .collection<AuthTokenRecord>(collections.authTokens)
             .updateMany(

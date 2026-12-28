@@ -2,6 +2,17 @@
 
 A modular Next.js foundation for the wedding planning platform described in the repository PDFs. It includes a responsive Admin/Manager workspace shell, sample pages for the planning areas, public wedding/invitation/album page shells, and server-side integration boundaries.
 
+## Task management
+
+Open **Workspace → Tasks** to assign work, set priorities and deadlines, link
+events, comment, and move tasks between stages. Admins and Managers can manage
+tasks together. Only Admins can delete. The overview shows the next three open
+deadlines. Demo mode uses read-only samples.
+
+Live mode uses MongoDB transactions. Apply the declared indexes to the reviewed
+database with `npm run db:indexes`. See the [task API and design](docs/task-management.md)
+for permissions, version checks, filters and rollout details.
+
 ## Start locally
 
 Requirements: Node.js 20.9 or newer and npm.

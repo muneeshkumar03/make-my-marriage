@@ -1,10 +1,12 @@
 # Codex Project Status
 
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 This file tracks major development milestones and the current state of the Make My Marriage project. Product requirements and architecture remain defined by the source documents in this folder and the repository guidance in `AGENTS.md`.
 
 ## Current state
+
+- [Task management](task-management.md) includes wedding-scoped APIs, list, board, My Tasks, the overview widget, comments and activity. Atlas index rollout and live role verification remain pending.
 
 - The project has a modular Next.js App Router foundation using TypeScript and the Node.js runtime.
 - A responsive wedding workspace shell and an Admin dashboard are in place. The dashboard follows the connected Stitch design direction and uses the product name TheGather.
@@ -47,6 +49,8 @@ This file tracks major development milestones and the current state of the Make 
 | 2026-12-27 | Registration database diagnostics | Added the selected database, configuration source and SRV hostname to private registration logs. A production request is needed to confirm the deployed target. |
 | 2026-12-27 | Vercel authentication email | Added post-response sending and short retries for new Admin and Manager invitations, resends and password resets. Local capture, backlog and later retries require the separate worker. Live delivery remains unverified. |
 | 2026-12-27 | Guest invitation sending | Connected the household review screen to event invitations, pending RSVPs, the email queue and private event details. Demo stays preview-only. Live delivery and link access still need verification. |
+| 2026-12-28 | Task management design | Reviewed 14 Stitch exports. Defined tasks, taskComments and task activity in auditEvents, with wedding-scoped indexes and permissions. No live schema changes. |
+| 2026-12-28 | Task management implementation | Added the task API, responsive list and board, assignment and priority controls, creation and edit drawer, Admin deletion, My Tasks, comments, audit history, dashboard deadlines and revocation cleanup. Demo is read-only. Live verification remains pending. |
 
 ## Suggested next work
 

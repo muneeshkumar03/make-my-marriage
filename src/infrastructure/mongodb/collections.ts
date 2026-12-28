@@ -5,6 +5,8 @@ export const collections = {
   weddings: "weddings",
   memberships: "memberships",
   events: "events",
+  tasks: "tasks",
+  taskComments: "taskComments",
   households: "households",
   guests: "guests",
   eventInvitations: "eventInvitations",

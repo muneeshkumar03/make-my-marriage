@@ -8,6 +8,7 @@ import { CoupleName } from "@/components/couple-name";
 const links = [
   ["⌂", "Overview", "/workspace"],
   ["✧", "Events", "/workspace/events"],
+  ["☑", "Tasks", "/workspace/tasks"],
   ["♧", "Guests & RSVPs", "/workspace/guests"],
   ["◷", "Expenses", "/workspace/expenses"],
   ["▧", "Photo album", "/workspace/album"],
@@ -102,7 +103,7 @@ export default async function WorkspaceLayout({
         {children}
       </main>
       <nav className="mobile-nav">
-        {links.slice(0, 5).map(([icon, label, href]) => (
+        {links.map(([icon, label, href]) => (
           <Link href={href} key={href}>
             <span>{icon}</span>
             <span>{label.split(" ")[0]}</span>

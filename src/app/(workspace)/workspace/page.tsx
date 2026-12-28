@@ -1,3 +1,4 @@
+import { TaskPanel } from "@/components/task-panel";
 import Link from "next/link";
 import { ObjectId } from "mongodb";
 import { DemoNotice } from "@/components/demo-notice";
@@ -183,6 +184,7 @@ export default async function DashboardPage() {
         />
       </section>
 
+      <TaskPanel compact weddingId={context?.wedding.id ?? ""} zone={context?.wedding.timeZone ?? "Asia/Kolkata"} demo={demoMode} />
       <section className="dashboard-main-grid" aria-label="Planning overview">
         <article className="dashboard-panel itinerary-panel">
           <div className="dashboard-panel-heading">

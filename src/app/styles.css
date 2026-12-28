@@ -39,6 +39,7 @@ button {
   min-height: 100vh;
 }
 .sidebar {
+  overflow-y: auto;
   position: fixed;
   inset: 0 auto 0 0;
   width: 250px;
@@ -2646,7 +2647,8 @@ button {
     gap: 1px;
     font-size: 9px;
     color: var(--muted);
-    min-width: 54px;
+    min-width: 0;
+    flex: 1;
   }
   .mobile-nav a span:first-child {
     font-size: 17px;
